@@ -4,7 +4,7 @@
 
 void startMenu()
 {
-    printf("Student Information Manager (SIM)\n\n\n");
+    printf("------Student Information Manager (SIM)------\n\n\n");
     printf("LOGIN :\n");
     printf("1. Admin\n2. Department Head\n3. Academic Staff\n4. Exit\n\n");
 
@@ -40,7 +40,7 @@ void startMenu()
     }
     if(login_choice_num == 1)
     {
-        printf("1");
+        adminLogin();
     }
     else if(login_choice_num == 2)
     {
@@ -54,6 +54,46 @@ void startMenu()
     {
         printf("4");
     }
+}
+void adminLogin()
+{
+    printf("Login to Admin account : \n\n");
+    char admin_user[50];
+    char admin_user_check[50] = "AdminLogin";
+    for(;;)
+    {
+        printf("Enter the username : ");
+        gets(admin_user);
+        if(strcmp(admin_user,admin_user_check) != 0)
+        {
+            printf("Username is not correct!\n");
+        }
+        else
+        {
+            break;
+        }
+    }
+    char admin_pass[50];
+    char admin_pass_check[50] = "Admin1404";
+    for(;;)
+    {
+        printf("Enter the password : ");
+        gets(admin_pass);
+        if(strcmp(admin_pass,admin_pass_check) != 0)
+        {
+            printf("Password is not correct!\n");
+        }
+        else
+        {
+            printf("\n\n");
+            break;
+        }
+    }
+    adminPage();
+}
+void adminPage()
+{
+    printf("------Admin Page------");
 }
 
 void main()
