@@ -70,7 +70,7 @@ void adminPage()
     int admin_choice_num = numberChoice();
     if(admin_choice_num == 1)
     {
-        printf("1");
+        newDepHead();
     }
     else if(admin_choice_num == 2)
     {
@@ -127,7 +127,19 @@ int numberChoice()
     }
     return input_num;
 }
-
+void newDepHead()
+{
+    FILE *dephead;
+    dephead = fopen("DepartmentHead.txt", "a");
+    if(dephead == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        fputs("Hello world", dephead);
+    }
+}
 void main()
 {
     startMenu();
