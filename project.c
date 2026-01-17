@@ -6,16 +6,18 @@
 struct DepartmentHead{
     char name[60];
     char family[60];
-    //char start_date[15];
+    char start_date[15];
     char group_name[60];
-    //char icode[15];
+    char icode[15];
     //char phone_num[15];
-    //char email[30];
+    char email[30];
     char username[60];
     //char password[20];
     struct DepartmentHead *next;
 };
 struct DepartmentHead *prdh;
+
+int list = 0;
 
 void startMenu()
 {
@@ -147,6 +149,20 @@ int numberChoice()
     }
     return input_num;
 }
+int checkNum(char num[30])
+{
+    int i = 0;
+    while(num[i] != '\0')
+    {
+        int check = isdigit(num[i]);
+        if(check == 0)
+        {
+            return 0;
+        }
+        i++;
+    }
+    return 1;
+}
 void strDep()
 {
     struct DepartmentHead *start;
@@ -184,7 +200,10 @@ void strDep()
             start = new_l;
             fscanf(dephead, "%s", new_l->name);
             fscanf(dephead, "%s", new_l->family);
+            fscanf(dephead, "%s", new_l->start_date);
             fscanf(dephead, "%s", new_l->group_name);
+            fscanf(dephead, "%s", new_l->icode);
+            fscanf(dephead, "%s", new_l->email);
             fscanf(dephead, "%s", new_l->username);
             temp = start;
             for(;;)
@@ -208,7 +227,10 @@ void strDep()
                         temp = new_l;
                         fscanf(dephead, "%s", temp->name);
                         fscanf(dephead, "%s", temp->family);
+                        fscanf(dephead, "%s", temp->start_date);
                         fscanf(dephead, "%s", temp->group_name);
+                        fscanf(dephead, "%s", temp->icode);
+                        fscanf(dephead, "%s", temp->email);
                         fscanf(dephead, "%s", temp->username);
                     }
                 }
@@ -217,6 +239,12 @@ void strDep()
             fclose(dephead);
         }
     }
+    if(list == 0)
+    {
+        list++;
+        return DepHeadprint();
+    }
+
     return adminPage();
 }
 void newDepHead()
@@ -231,8 +259,11 @@ void newDepHead()
     {
         char name[60];
         char family[60];
+        char start_date[15];
         char group_name[60];
+        char icode[15];
         char username[60];
+        char email[50];
         for(;;)
         {
             printf("Enter the department head's name : ");
@@ -253,9 +284,36 @@ void newDepHead()
         }
         for(;;)
         {
+            printf("Enter the department head's start date : ");
+            scanf("%s", &start_date);
+            if(checkDate(start_date) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
             printf("Enter the department head's group name : ");
             scanf("%s", &group_name);
             if(checkInput(group_name) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the department head's national id : ");
+            scanf("%s", &icode);
+            if(checkIcode(icode) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the department head's email : ");
+            scanf("%s", &email);
+            if(checkEmail(email) == 1)
             {
                 break;
             }
@@ -272,7 +330,10 @@ void newDepHead()
         rewind(dephead);
         fprintf(dephead, "%s\n", name);
         fprintf(dephead, "%s\n", family);
+        fprintf(dephead, "%s\n", start_date);
         fprintf(dephead, "%s\n", group_name);
+        fprintf(dephead, "%s\n", icode);
+        fprintf(dephead, "%s\n", email);
         fprintf(dephead, "%s\n", username);
         fclose(dephead);
         system("cls");
@@ -295,23 +356,138 @@ int checkInput(char char_in[60])
 }
 void DepHeadprint()
 {
-    struct DepartmentHead *printer;
-    printer = malloc(sizeof(struct DepartmentHead));
-    if(printer == NULL)
+    if(list == 0)
     {
-        printf("Memory not allocated!");
+        strDep();
     }
     else
     {
-        printer = prdh;
-        printf("-------------------------------------------------------------------------\n");
-        while(printer != NULL)
+        struct DepartmentHead *printer;
+        printer = malloc(sizeof(struct DepartmentHead));
+        if(printer == NULL)
         {
-            printf("| %-15s | %-15s | %-15s | %-15s |\n", printer->name, printer->family, printer->group_name, printer->username);
+            printf("Memory not allocated!");
+        }
+        else
+        {
+            printer = prdh;
             printf("-------------------------------------------------------------------------\n");
-            printer = printer->next;
+            while(printer != NULL)
+            {
+                printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-30s | %-12s |\n", printer->name, printer->family, printer->start_date, printer->group_name, printer->icode, printer->email, printer->username);
+                printf("-------------------------------------------------------------------------\n");
+                printer = printer->next;
+            }
         }
     }
+}
+int checkEmail(char inemail[50])
+{
+    int lene = strlen(inemail);
+
+    int sign = 0;
+    int dot = 0;
+    int char_after = 0;
+    int check;
+    int checkn;
+
+    for(int i = 0; i < lene; i++)
+    {
+        check = ispunct(inemail[i]);
+        checkn = isdigit(inemail[i]);
+        if(inemail[i] == '@')
+        {
+            sign++;
+        }
+        else if(checkn == 0 && sign > 0 && inemail[i] != '.')
+        {
+            char_after++;
+        }
+        else if(inemail[i] == '.' && sign != 0)
+        {
+            dot++;
+        }
+        if(inemail[i] == ' ' || sign > 1 || inemail[0] == '@' || inemail[0] == '.' || inemail[lene-1] == '@' || inemail[lene-1] == '.')
+        {
+            printf("Email format is incorrect!\n");
+            return 0;
+        }
+        else if(i < lene-1 && ((inemail[i] == '.' && inemail[i+1] == '.') || (inemail[i] == '.' && inemail[i+1] == '@') || (inemail[i] == '@' && inemail[i+1] == '.')))
+        {
+            printf("Email format is incorrect!\n");
+            return 0;
+        }
+        else if(check != 0 && inemail[i] != '@' && inemail[i] != '.' && inemail[i] != '-' && inemail[i] != '_')
+        {
+            printf("Email format is incorrect!\n");
+            return 0;
+        }
+    }
+    if(sign == 0 || dot == 0 || char_after == 0)
+    {
+        printf("Email format is incorrect!\n");
+        return 0;
+    }
+    else
+    {
+        return 1;
+    }
+}
+int checkDate(char date[15])
+{
+    int i = 0;
+    int day, month, year;
+    if(date[2] != '-' || date[5] != '-')
+    {
+        printf("Your input format is incorrect!\n");
+        return 0;
+    }
+    while(date[i] != '\0')
+    {
+        int check = isdigit(date[i]);
+        if(check == 0 && date[i] != '-')
+        {
+            printf("Please enter the date correctly!!\n");
+            return 0;
+        }
+        i++;
+    }
+    sscanf(date, "%d-%d-%d", &day, &month, &year);
+    int range;
+    if(month == 4 || month == 6 || month == 9 || month == 11)
+    {
+        range = 30;
+    }
+    else if(month == 2)
+    {
+        range = 28;
+    }
+    else
+    {
+        range = 31;
+    }
+    if(day < 1 || day > range || month < 1 || month > 12)
+    {
+        printf("Your date is out of range!\n");
+        return 0;
+    }
+    return 1;
+}
+int checkIcode(char code[15])
+{
+    int lenc = strlen(code);
+    if(lenc != 10)
+    {
+        printf("Invalid input!\n");
+        return 0;
+    }
+    if(checkNum(code) == 0)
+    {
+        printf("Invalid input!\n");
+        return 0;
+    }
+    return 1;
+
 }
 void main()
 {
