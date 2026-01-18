@@ -26,6 +26,7 @@ struct AcademicStaff{
     char email[50];
     char username[60];
     char password[20];
+    char status[15];
     struct AcademicStaff *next;
 };
 struct AcademicStaff *pras;
@@ -37,6 +38,8 @@ void startMenu();
 void adminLogin();
 void adminPage();
 void userList();
+void delUser();
+void rdAs();
 int numberChoice();
 void strDep();
 void newDepHead();
@@ -44,6 +47,7 @@ void DepHeadprint();
 void newAcStf();
 void strAcs();
 void AcStaffprint();
+void newFile();
 int checkNum();
 int checkInput();
 int checkEmail();
@@ -79,7 +83,7 @@ void startMenu()
     }
     else if(login_choice_num == 4)
     {
-        printf("4");
+        exit(0);
     }
 }
 void adminLogin()
@@ -121,6 +125,7 @@ void adminLogin()
 }
 void adminPage()
 {
+    rdAs();
     printf("------Admin Page------\n\n\n");
     printf("1. New Department Head\n2. New Academic Staff\n3. List of users\n4. Delete a user\n5. Reports\n6. Log out\n\n");
 
@@ -142,7 +147,8 @@ void adminPage()
     }
     else if(admin_choice_num == 4)
     {
-        printf("4");
+        system("cls");
+        delUser();
     }
     else if(admin_choice_num == 5)
     {
@@ -178,7 +184,7 @@ int numberChoice(int number)
     {
         int pass_input = 0;
         printf("Select one of these options : ");
-        scanf("%s", &input);
+        scanf("%s", input);
         getchar();
         int len_input = strlen(input);
         if(len_input != 1)
@@ -211,6 +217,149 @@ int numberChoice(int number)
         }
     }
     return input_num;
+}
+void delUser()
+{
+    struct AcademicStaff *deleteus;
+    char userdelete[60];
+    printf("--------Delete an Academic Staff--------\n");
+    deleteus = malloc(sizeof(struct AcademicStaff));
+    if(deleteus == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        for(;;)
+        {
+            int found = 0;
+            int i = 0;
+            printf("Enter the academic staff username : ");
+            scanf("%s", userdelete);
+            getchar();
+            deleteus = pras;
+            while(deleteus != NULL)
+            {
+                if(strcmp(deleteus->username,userdelete) == 0)
+                {
+                    if(strcmp(deleteus->status,"Fired") == 0)
+                    {
+                        printf("This user has been fired before!\n");
+                    }
+                    else
+                    {
+                        strcpy(deleteus->status,"Fired");
+                        found++;
+                        newFile();
+                        break;
+                    }
+                }
+                deleteus = deleteus->next;
+            }
+            if(found == 0)
+            {
+                printf("Username not found!\n");
+            }
+            char exitd[10];
+            char againd[10];
+            for(;;)
+            {
+                printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
+                scanf("%s", exitd);
+                if(strcmp(exitd,"exit") == 0)
+                {
+                    system("cls");
+                    return adminPage();
+                }
+                else if(strcmp(againd,"again"))
+                {
+                    break;
+                }
+            }
+        }
+    }
+    return adminPage();
+}
+void rdAs()
+{
+    struct AcademicStaff *startr;
+    struct AcademicStaff *tempr, *new_lr, *oldr;
+    FILE *read;
+    read = fopen("AcademicStaff.txt", "r");
+    if(read == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        tempr = malloc(sizeof(struct AcademicStaff));
+        if(tempr == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        new_lr = malloc(sizeof(struct AcademicStaff));
+        if(new_lr == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        oldr = malloc(sizeof(struct AcademicStaff));
+        if(oldr == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        startr = malloc(sizeof(struct AcademicStaff));
+        if(startr == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        else
+        {
+            startr = new_lr;
+            fscanf(read, "%s", new_lr->name);
+            fscanf(read, "%s", new_lr->family);
+            fscanf(read, "%s", new_lr->register_date);
+            fscanf(read, "%s", new_lr->degree);
+            fscanf(read, "%s", new_lr->phone_num);
+            fscanf(read, "%s", new_lr->email);
+            fscanf(read, "%s", new_lr->username);
+            fscanf(read, "%s", new_lr->password);
+            fscanf(read, "%s", new_lr->status);
+            tempr = startr;
+            for(;;)
+            {
+                if(feof(read) != 0)
+                {
+                    oldr->next = NULL;
+                    break;
+                }
+                else
+                {
+                    oldr = new_lr;
+                    new_lr = malloc(sizeof(struct AcademicStaff));
+                    if(new_lr == NULL)
+                    {
+                        printf("Memory not allocated!");
+                    }
+                    else
+                    {
+                        tempr->next = new_lr;
+                        tempr = new_lr;
+                        fscanf(read, "%s", tempr->name);
+                        fscanf(read, "%s", tempr->family);
+                        fscanf(read, "%s", tempr->register_date);
+                        fscanf(read, "%s", tempr->degree);
+                        fscanf(read, "%s", tempr->phone_num);
+                        fscanf(read, "%s", tempr->email);
+                        fscanf(read, "%s", tempr->username);
+                        fscanf(read, "%s", tempr->password);
+                        fscanf(read, "%s", tempr->status);
+                    }
+                }
+            }
+            pras = startr;
+            fclose(read);
+        }
+    }
 }
 void strDep()
 {
@@ -323,7 +472,7 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's name : ");
-            scanf("%s", &Name);
+            scanf("%s", Name);
             if(checkInput(Name) == 1)
             {
                 break;
@@ -332,7 +481,7 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's family : ");
-            scanf("%s", &Family);
+            scanf("%s", Family);
             if(checkInput(Family) == 1)
             {
                 break;
@@ -341,7 +490,7 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's start date : ");
-            scanf("%s", &Start_date);
+            scanf("%s", Start_date);
             if(checkDate(Start_date) == 1)
             {
                 break;
@@ -350,7 +499,7 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's group name : ");
-            scanf("%s", &Group_name);
+            scanf("%s", Group_name);
             if(checkInput(Group_name) == 1)
             {
                 break;
@@ -359,7 +508,7 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's national id : ");
-            scanf("%s", &Icode);
+            scanf("%s", Icode);
             if(checkIcode(Icode) == 1)
             {
                 break;
@@ -368,7 +517,7 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's phone number : ");
-            scanf("%s", &Phone_num);
+            scanf("%s", Phone_num);
             if(checkPhone(Phone_num) == 1)
             {
                 break;
@@ -377,7 +526,7 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's email : ");
-            scanf("%s", &Email);
+            scanf("%s", Email);
             if(checkEmail(Email) == 1)
             {
                 break;
@@ -386,7 +535,7 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's username : ");
-            scanf("%s", &Username);
+            scanf("%s", Username);
             if(checkInput(Username) == 1)
             {
                 break;
@@ -396,7 +545,7 @@ void newDepHead()
         {
             printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n");
             printf("Enter the department head's password : ");
-            scanf("%s", &Password);
+            scanf("%s", Password);
             if(checkPass(Password) == 1)
             {
                 break;
@@ -405,7 +554,7 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's password again : ");
-            scanf("%s", &Password_a);
+            scanf("%s", Password_a);
             if(passCompare(Password,Password_a) == 1)
             {
                 break;
@@ -489,7 +638,7 @@ void newAcStf()
         for(;;)
         {
             printf("Enter the academic staff's name : ");
-            scanf("%s", &Nameac);
+            scanf("%s", Nameac);
             if(checkInput(Nameac) == 1)
             {
                 break;
@@ -498,7 +647,7 @@ void newAcStf()
         for(;;)
         {
             printf("Enter the academic staff's family : ");
-            scanf("%s", &Familyac);
+            scanf("%s", Familyac);
             if(checkInput(Familyac) == 1)
             {
                 break;
@@ -507,7 +656,7 @@ void newAcStf()
         for(;;)
         {
             printf("Enter the academic staff's register date : ");
-            scanf("%s", &Register_dateac);
+            scanf("%s", Register_dateac);
             if(checkDate(Register_dateac) == 1)
             {
                 break;
@@ -516,7 +665,7 @@ void newAcStf()
         for(;;)
         {
             printf("Enter the academic staff's degree : ");
-            scanf("%s", &Degreeac);
+            scanf("%s", Degreeac);
             if(checkInput(Degreeac) == 1)
             {
                 break;
@@ -525,7 +674,7 @@ void newAcStf()
         for(;;)
         {
             printf("Enter the academic staff's phone number : ");
-            scanf("%s", &Phone_numac);
+            scanf("%s", Phone_numac);
             if(checkPhone(Phone_numac) == 1)
             {
                 break;
@@ -534,7 +683,7 @@ void newAcStf()
         for(;;)
         {
             printf("Enter the academic staff's email : ");
-            scanf("%s", &Emailac);
+            scanf("%s", Emailac);
             if(checkEmail(Emailac) == 1)
             {
                 break;
@@ -543,7 +692,7 @@ void newAcStf()
         for(;;)
         {
             printf("Enter the academic staff's username : ");
-            scanf("%s", &Usernameac);
+            scanf("%s", Usernameac);
             if(checkInput(Usernameac) == 1)
             {
                 break;
@@ -553,7 +702,7 @@ void newAcStf()
         {
             printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
             printf("Enter the academic staff's password : ");
-            scanf("%s", &Passwordac);
+            scanf("%s", Passwordac);
             if(checkPass(Passwordac) == 1)
             {
                 break;
@@ -562,7 +711,7 @@ void newAcStf()
         for(;;)
         {
             printf("Enter the academic staff's password again : ");
-            scanf("%s", &Password_aac);
+            scanf("%s", Password_aac);
             if(passCompare(Passwordac,Password_aac) == 1)
             {
                 break;
@@ -576,6 +725,7 @@ void newAcStf()
         fprintf(acstaff, "%s\n", Emailac);
         fprintf(acstaff, "%s\n", Usernameac);
         fprintf(acstaff, "%s\n", Passwordac);
+        fprintf(acstaff, "%s\n", "Active");
         fclose(acstaff);
         system("cls");
         strAcs();
@@ -624,6 +774,7 @@ void strAcs()
             fscanf(acstaff, "%s", new_l->email);
             fscanf(acstaff, "%s", new_l->username);
             fscanf(acstaff, "%s", new_l->password);
+            fscanf(acstaff, "%s", new_l->status);
             temp = start;
             for(;;)
             {
@@ -652,6 +803,7 @@ void strAcs()
                         fscanf(acstaff, "%s", temp->email);
                         fscanf(acstaff, "%s", temp->username);
                         fscanf(acstaff, "%s", temp->password);
+                        fscanf(acstaff, "%s", temp->status);
                     }
                 }
             }
@@ -664,7 +816,6 @@ void strAcs()
         listac++;
         return AcStaffprint();
     }
-
     return adminPage();
 }
 void AcStaffprint()
@@ -685,13 +836,13 @@ void AcStaffprint()
         else
         {
             printer = pras;
-            printf("-------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-            printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s |\n","Name","Family","Register Date","Degree","Phone number","Email","Username","Password");
-            printf("-------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s | %-9s |\n","Name","Family","Register Date","Degree","Phone number","Email","Username","Password","Status");
+            printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
             while(printer != NULL)
             {
-                printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s |\n", printer->name, printer->family, printer->register_date, printer->degree, printer->phone_num, printer->email, printer->username, printer->password);
-                printf("-------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s | %-9s |\n", printer->name, printer->family, printer->register_date, printer->degree, printer->phone_num, printer->email, printer->username, printer->password, printer->status);
+                printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
                 printer = printer->next;
             }
         }
@@ -707,6 +858,42 @@ void AcStaffprint()
             return adminPage();
         }
         printf("Invalid input!\n");
+    }
+}
+void newFile()
+{
+    FILE *newacs;
+    newacs = fopen("AcademicStaff.txt", "w");
+    struct AcademicStaff *temp_del;
+    if(newacs == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        temp_del = malloc(sizeof(struct AcademicStaff));
+        if(temp_del == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        else
+        {
+            temp_del = pras;
+            while(temp_del != NULL)
+            {
+                fprintf(newacs, "%s\n", temp_del->name);
+                fprintf(newacs, "%s\n", temp_del->family);
+                fprintf(newacs, "%s\n", temp_del->register_date);
+                fprintf(newacs, "%s\n", temp_del->degree);
+                fprintf(newacs, "%s\n", temp_del->phone_num);
+                fprintf(newacs, "%s\n", temp_del->email);
+                fprintf(newacs, "%s\n", temp_del->username);
+                fprintf(newacs, "%s\n", temp_del->password);
+                fprintf(newacs, "%s\n", temp_del->status);
+                temp_del = temp_del->next;
+            }
+        }
+        fclose(newacs);
     }
 }
 int checkNum(char num[30])
