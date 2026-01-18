@@ -9,15 +9,35 @@ struct DepartmentHead{
     char start_date[15];
     char group_name[60];
     char icode[15];
-    //char phone_num[15];
+    char phone_num[15];
     char email[30];
     char username[60];
-    //char password[20];
+    char password[20];
     struct DepartmentHead *next;
 };
 struct DepartmentHead *prdh;
 
 int list = 0;
+
+void startMenu();
+void adminLogin();
+void adminPage();
+int numberChoice();
+int checkNum();
+void strDep();
+void newDepHead();
+int checkInput();
+void DepHeadprint();
+int checkEmail();
+int checkDate();
+int checkIcode();
+int checkPhone();
+int checkPass();
+int passCompare();
+void main()
+{
+    startMenu();
+}
 
 void startMenu()
 {
@@ -203,8 +223,10 @@ void strDep()
             fscanf(dephead, "%s", new_l->start_date);
             fscanf(dephead, "%s", new_l->group_name);
             fscanf(dephead, "%s", new_l->icode);
+            fscanf(dephead, "%s", new_l->phone_num);
             fscanf(dephead, "%s", new_l->email);
             fscanf(dephead, "%s", new_l->username);
+            fscanf(dephead, "%s", new_l->password);
             temp = start;
             for(;;)
             {
@@ -230,8 +252,10 @@ void strDep()
                         fscanf(dephead, "%s", temp->start_date);
                         fscanf(dephead, "%s", temp->group_name);
                         fscanf(dephead, "%s", temp->icode);
+                        fscanf(dephead, "%s", temp->phone_num);
                         fscanf(dephead, "%s", temp->email);
                         fscanf(dephead, "%s", temp->username);
+                        fscanf(dephead, "%s", temp->password);
                     }
                 }
             }
@@ -239,7 +263,7 @@ void strDep()
             fclose(dephead);
         }
     }
-    if(list == 0)
+    if(list == 1)
     {
         list++;
         return DepHeadprint();
@@ -257,18 +281,21 @@ void newDepHead()
     }
     else
     {
-        char name[60];
-        char family[60];
-        char start_date[15];
-        char group_name[60];
-        char icode[15];
-        char username[60];
-        char email[50];
+        char Name[60];
+        char Family[60];
+        char Start_date[15];
+        char Group_name[60];
+        char Icode[15];
+        char Phone_num[15];
+        char Email[50];
+        char Username[60];
+        char Password[20];
+        char Password_a[20];
         for(;;)
         {
             printf("Enter the department head's name : ");
-            scanf("%s", &name);
-            if(checkInput(name) == 1)
+            scanf("%s", &Name);
+            if(checkInput(Name) == 1)
             {
                 break;
             }
@@ -276,8 +303,8 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's family : ");
-            scanf("%s", &family);
-            if(checkInput(family) == 1)
+            scanf("%s", &Family);
+            if(checkInput(Family) == 1)
             {
                 break;
             }
@@ -285,8 +312,8 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's start date : ");
-            scanf("%s", &start_date);
-            if(checkDate(start_date) == 1)
+            scanf("%s", &Start_date);
+            if(checkDate(Start_date) == 1)
             {
                 break;
             }
@@ -294,8 +321,8 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's group name : ");
-            scanf("%s", &group_name);
-            if(checkInput(group_name) == 1)
+            scanf("%s", &Group_name);
+            if(checkInput(Group_name) == 1)
             {
                 break;
             }
@@ -303,8 +330,17 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's national id : ");
-            scanf("%s", &icode);
-            if(checkIcode(icode) == 1)
+            scanf("%s", &Icode);
+            if(checkIcode(Icode) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the department head's phone number : ");
+            scanf("%s", &Phone_num);
+            if(checkPhone(Phone_num) == 1)
             {
                 break;
             }
@@ -312,8 +348,8 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's email : ");
-            scanf("%s", &email);
-            if(checkEmail(email) == 1)
+            scanf("%s", &Email);
+            if(checkEmail(Email) == 1)
             {
                 break;
             }
@@ -321,20 +357,40 @@ void newDepHead()
         for(;;)
         {
             printf("Enter the department head's username : ");
-            scanf("%s", &username);
-            if(checkInput(username) == 1)
+            scanf("%s", &Username);
+            if(checkInput(Username) == 1)
             {
                 break;
             }
         }
-        rewind(dephead);
-        fprintf(dephead, "%s\n", name);
-        fprintf(dephead, "%s\n", family);
-        fprintf(dephead, "%s\n", start_date);
-        fprintf(dephead, "%s\n", group_name);
-        fprintf(dephead, "%s\n", icode);
-        fprintf(dephead, "%s\n", email);
-        fprintf(dephead, "%s\n", username);
+        for(;;)
+        {
+            printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n");
+            printf("Enter the department head's password : ");
+            scanf("%s", &Password);
+            if(checkPass(Password) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the department head's password again : ");
+            scanf("%s", &Password_a);
+            if(passCompare(Password,Password_a) == 1)
+            {
+                break;
+            }
+        }
+        fprintf(dephead, "%s\n", Name);
+        fprintf(dephead, "%s\n", Family);
+        fprintf(dephead, "%s\n", Start_date);
+        fprintf(dephead, "%s\n", Group_name);
+        fprintf(dephead, "%s\n", Icode);
+        fprintf(dephead, "%s\n", Phone_num);
+        fprintf(dephead, "%s\n", Email);
+        fprintf(dephead, "%s\n", Username);
+        fprintf(dephead, "%s\n", Password);
         fclose(dephead);
         system("cls");
         strDep();
@@ -348,7 +404,7 @@ int checkInput(char char_in[60])
         int inputcheck = isalpha(char_in[i]);
         if(inputcheck == 0)
         {
-            printf("Input can not contain a number!\n");
+            printf("Invalid input!\n");
             return 0;
         }
     }
@@ -356,7 +412,8 @@ int checkInput(char char_in[60])
 }
 void DepHeadprint()
 {
-    if(list == 0)
+    list++;
+    if(list == 1)
     {
         strDep();
     }
@@ -371,11 +428,13 @@ void DepHeadprint()
         else
         {
             printer = prdh;
-            printf("-------------------------------------------------------------------------\n");
+            printf("--------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-12s | %-30s | %-12s | %-13s |\n","Name","Family","Start Date","Group","National ID","Phone number","Email","Username","Password");
+            printf("--------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
             while(printer != NULL)
             {
-                printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-30s | %-12s |\n", printer->name, printer->family, printer->start_date, printer->group_name, printer->icode, printer->email, printer->username);
-                printf("-------------------------------------------------------------------------\n");
+                printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-12s | %-30s | %-12s | %-13s |\n", printer->name, printer->family, printer->start_date, printer->group_name, printer->icode, printer->phone_num, printer->email, printer->username, printer->password);
+                printf("--------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
                 printer = printer->next;
             }
         }
@@ -466,7 +525,7 @@ int checkDate(char date[15])
     {
         range = 31;
     }
-    if(day < 1 || day > range || month < 1 || month > 12)
+    if(day < 1 || day > range || month < 1 || month > 12 || year < 2000)
     {
         printf("Your date is out of range!\n");
         return 0;
@@ -489,7 +548,108 @@ int checkIcode(char code[15])
     return 1;
 
 }
-void main()
+int checkPhone(char phone[15])
 {
-    startMenu();
+    int lenp = strlen(phone);
+    if(lenp != 11)
+    {
+        printf("Invalid input! 1\n");
+        return 0;
+    }
+    if(checkNum(phone) == 0)
+    {
+        printf("Invalid input! 2\n");
+        return 0;
+    }
+    if(phone[0] != '0' || phone[1] != '9')
+    {
+        printf("%c\n", phone[0]);
+        printf("%c\n", phone[1]);
+        printf("Invalid input! 3\n");
+        return 0;
+    }
+    return 1;
+}
+int checkPass(char pass[20])
+{
+    int lenpass = strlen(pass);
+    int numcheck = 0;
+    int lowercheck = 0;
+    int uppercheck = 0;
+    int addcheck = 0;
+    if(lenpass < 8)
+    {
+        printf("Invalid input!\nLess than 8 characters!\n");
+        return 0;
+    }
+    for(int i = 0; i < lenpass; i++)
+    {
+        int checking = isdigit(pass[i]);
+        if(checking == 1)
+        {
+            numcheck++;
+        }
+    }
+    if(numcheck == 0)
+    {
+        printf("Invalid input!\nAt least a number!\n");
+        return 0;
+    }
+    for(int i = 0; i < lenpass; i++)
+    {
+        int lower = islower(pass[i]);
+        if(lower != 0)
+        {
+            lowercheck++;
+        }
+    }
+    if(lowercheck == 0)
+    {
+        printf("Invalid input!\nAt least a small letter!\n");
+        return 0;
+    }
+    for(int i = 0; i < lenpass; i++)
+    {
+        int upper = isupper(pass[i]);
+        if(upper != 0)
+        {
+            uppercheck++;
+        }
+    }
+    if(uppercheck == 0)
+    {
+        printf("Invalid input!\nAt least a capital letter!\n");
+        return 0;
+    }
+    for(int i = 0; i < lenpass; i++)
+    {
+        if(pass[i] == '@')
+        {
+            addcheck++;
+        }
+    }
+    if(addcheck != 1)
+    {
+        printf("Invalid input!\nPassword must contain only one (@)!\n");
+        return 0;
+    }
+    for(int i = 0; i < lenpass; i++)
+    {
+        int punct = ispunct(pass[i]);
+        if(punct != 0 && pass[i] != '@')
+        {
+            printf("Invalid character!\n");
+            return 0;
+        }
+    }
+    return 1;
+}
+int passCompare(char pass[20], char pass_a[20])
+{
+    if(strcmp(pass,pass_a) != 0)
+    {
+        printf("Doesn't match!\n");
+        return 0;
+    }
+    return 1;
 }
