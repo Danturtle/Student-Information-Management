@@ -36,6 +36,7 @@ int listac = 0;
 void startMenu();
 void adminLogin();
 void adminPage();
+void userList();
 int numberChoice();
 void strDep();
 void newDepHead();
@@ -62,7 +63,7 @@ void startMenu()
     printf("LOGIN :\n");
     printf("1. Admin\n2. Department Head\n3. Academic Staff\n4. Exit\n\n");
 
-    int login_choice_num = numberChoice();
+    int login_choice_num = numberChoice(4);
     if(login_choice_num == 1)
     {
         system("cls");
@@ -123,7 +124,7 @@ void adminPage()
     printf("------Admin Page------\n\n\n");
     printf("1. New Department Head\n2. New Academic Staff\n3. List of users\n4. Delete a user\n5. Reports\n6. Log out\n\n");
 
-    int admin_choice_num = numberChoice();
+    int admin_choice_num = numberChoice(6);
     if(admin_choice_num == 1)
     {
         system("cls");
@@ -137,6 +138,7 @@ void adminPage()
     else if(admin_choice_num == 3)
     {
         system("cls");
+        userList();
     }
     else if(admin_choice_num == 4)
     {
@@ -148,10 +150,27 @@ void adminPage()
     }
     else if(admin_choice_num == 6)
     {
-        printf("6");
+        system("cls");
+        return startMenu();
     }
 }
-int numberChoice()
+void userList()
+{
+    printf("--------User List--------\n");
+    printf("1. Department Head list\n2. Academic Staff list\n");
+    int list_choice_number = numberChoice();
+    if(list_choice_number == 1)
+    {
+        system("cls");
+        DepHeadprint();
+    }
+    else if(list_choice_number == 2)
+    {
+        system("cls");
+        AcStaffprint();
+    }
+}
+int numberChoice(int number)
 {
     char input[50];
     int input_num;
@@ -166,6 +185,7 @@ int numberChoice()
         {
             printf("Invalid input!\n");
             printf("Please choose a number between the above list!\n");
+            pass_input = 1;
         }
         else
         {
@@ -180,8 +200,14 @@ int numberChoice()
         if(pass_input == 0)
         {
             sscanf(input, "%d", &input_num);
-            printf("\n");
-            break;
+            if(input_num > number || input_num == 0)
+            {
+                printf("Please choose a number between above options!\n");
+            }
+            else
+            {
+                break;
+            }
         }
     }
     return input_num;
@@ -428,6 +454,18 @@ void DepHeadprint()
             }
         }
     }
+    char exit[10];
+    for(;;)
+    {
+        printf("\nFor return to Admin page type (exit) : ");
+        scanf("%s", exit);
+        if(strcmp(exit,"exit") == 0)
+        {
+            system("cls");
+            return adminPage();
+        }
+        printf("Invalid input!\n");
+    }
 }
 void newAcStf()
 {
@@ -647,16 +685,28 @@ void AcStaffprint()
         else
         {
             printer = pras;
-            printf("----------------------------------------------------------------------------------------------------------------------------------------------------\n");
-            printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-30s | %-12s | %-13s |\n","Name","Family","Register Date","Degree","Phone number","Email","Username","Password");
-            printf("----------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            printf("-------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s |\n","Name","Family","Register Date","Degree","Phone number","Email","Username","Password");
+            printf("-------------------------------------------------------------------------------------------------------------------------------------------------------\n");
             while(printer != NULL)
             {
-                printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-30s | %-12s | %-13s |\n", printer->name, printer->family, printer->register_date, printer->degree, printer->phone_num, printer->email, printer->username, printer->password);
-                printf("----------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s |\n", printer->name, printer->family, printer->register_date, printer->degree, printer->phone_num, printer->email, printer->username, printer->password);
+                printf("-------------------------------------------------------------------------------------------------------------------------------------------------------\n");
                 printer = printer->next;
             }
         }
+    }
+    char exit[10];
+    for(;;)
+    {
+        printf("\nFor return to Admin page type (exit) : ");
+        scanf("%s", exit);
+        if(strcmp(exit,"exit") == 0)
+        {
+            system("cls");
+            return adminPage();
+        }
+        printf("Invalid input!\n");
     }
 }
 int checkNum(char num[30])
