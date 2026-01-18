@@ -10,24 +10,41 @@ struct DepartmentHead{
     char group_name[60];
     char icode[15];
     char phone_num[15];
-    char email[30];
+    char email[50];
     char username[60];
     char password[20];
     struct DepartmentHead *next;
 };
 struct DepartmentHead *prdh;
 
+struct AcademicStaff{
+    char name[60];
+    char family[60];
+    char register_date[15];
+    char degree[10];
+    char phone_num[15];
+    char email[50];
+    char username[60];
+    char password[20];
+    struct AcademicStaff *next;
+};
+struct AcademicStaff *pras;
+
 int list = 0;
+int listac = 0;
 
 void startMenu();
 void adminLogin();
 void adminPage();
 int numberChoice();
-int checkNum();
 void strDep();
 void newDepHead();
-int checkInput();
 void DepHeadprint();
+void newAcStf();
+void strAcs();
+void AcStaffprint();
+int checkNum();
+int checkInput();
 int checkEmail();
 int checkDate();
 int checkIcode();
@@ -114,12 +131,12 @@ void adminPage()
     }
     else if(admin_choice_num == 2)
     {
-        printf("2");
+        system("cls");
+        newAcStf();
     }
     else if(admin_choice_num == 3)
     {
         system("cls");
-        DepHeadprint();
     }
     else if(admin_choice_num == 4)
     {
@@ -168,20 +185,6 @@ int numberChoice()
         }
     }
     return input_num;
-}
-int checkNum(char num[30])
-{
-    int i = 0;
-    while(num[i] != '\0')
-    {
-        int check = isdigit(num[i]);
-        if(check == 0)
-        {
-            return 0;
-        }
-        i++;
-    }
-    return 1;
 }
 void strDep()
 {
@@ -396,20 +399,6 @@ void newDepHead()
         strDep();
     }
 }
-int checkInput(char char_in[60])
-{
-    int len_in = strlen(char_in);
-    for(int i = 0; i < len_in; i++)
-    {
-        int inputcheck = isalpha(char_in[i]);
-        if(inputcheck == 0)
-        {
-            printf("Invalid input!\n");
-            return 0;
-        }
-    }
-    return 1;
-}
 void DepHeadprint()
 {
     list++;
@@ -439,6 +428,264 @@ void DepHeadprint()
             }
         }
     }
+}
+void newAcStf()
+{
+    FILE *acstaff;
+    acstaff = fopen("AcademicStaff.txt", "a");
+    if(acstaff == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        char Nameac[60];
+        char Familyac[60];
+        char Register_dateac[15];
+        char Degreeac[60];
+        char Phone_numac[15];
+        char Emailac[50];
+        char Usernameac[60];
+        char Passwordac[20];
+        char Password_aac[20];
+        for(;;)
+        {
+            printf("Enter the academic staff's name : ");
+            scanf("%s", &Nameac);
+            if(checkInput(Nameac) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the academic staff's family : ");
+            scanf("%s", &Familyac);
+            if(checkInput(Familyac) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the academic staff's register date : ");
+            scanf("%s", &Register_dateac);
+            if(checkDate(Register_dateac) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the academic staff's degree : ");
+            scanf("%s", &Degreeac);
+            if(checkInput(Degreeac) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the academic staff's phone number : ");
+            scanf("%s", &Phone_numac);
+            if(checkPhone(Phone_numac) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the academic staff's email : ");
+            scanf("%s", &Emailac);
+            if(checkEmail(Emailac) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the academic staff's username : ");
+            scanf("%s", &Usernameac);
+            if(checkInput(Usernameac) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
+            printf("Enter the academic staff's password : ");
+            scanf("%s", &Passwordac);
+            if(checkPass(Passwordac) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the academic staff's password again : ");
+            scanf("%s", &Password_aac);
+            if(passCompare(Passwordac,Password_aac) == 1)
+            {
+                break;
+            }
+        }
+        fprintf(acstaff, "%s\n", Nameac);
+        fprintf(acstaff, "%s\n", Familyac);
+        fprintf(acstaff, "%s\n", Register_dateac);
+        fprintf(acstaff, "%s\n", Degreeac);
+        fprintf(acstaff, "%s\n", Phone_numac);
+        fprintf(acstaff, "%s\n", Emailac);
+        fprintf(acstaff, "%s\n", Usernameac);
+        fprintf(acstaff, "%s\n", Passwordac);
+        fclose(acstaff);
+        system("cls");
+        strAcs();
+    }
+}
+void strAcs()
+{
+    struct AcademicStaff *start;
+    struct AcademicStaff *temp, *new_l, *old;
+    FILE *acstaff;
+    acstaff = fopen("AcademicStaff.txt", "r");
+    if(acstaff == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        temp = malloc(sizeof(struct AcademicStaff));
+        if(temp == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        new_l = malloc(sizeof(struct AcademicStaff));
+        if(new_l == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        old = malloc(sizeof(struct AcademicStaff));
+        if(old == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        start = malloc(sizeof(struct AcademicStaff));
+        if(start == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        else
+        {
+            start = new_l;
+            fscanf(acstaff, "%s", new_l->name);
+            fscanf(acstaff, "%s", new_l->family);
+            fscanf(acstaff, "%s", new_l->register_date);
+            fscanf(acstaff, "%s", new_l->degree);
+            fscanf(acstaff, "%s", new_l->phone_num);
+            fscanf(acstaff, "%s", new_l->email);
+            fscanf(acstaff, "%s", new_l->username);
+            fscanf(acstaff, "%s", new_l->password);
+            temp = start;
+            for(;;)
+            {
+                if(feof(acstaff) != 0)
+                {
+                    old->next = NULL;
+                    break;
+                }
+                else
+                {
+                    old = new_l;
+                    new_l = malloc(sizeof(struct AcademicStaff));
+                    if(new_l == NULL)
+                    {
+                        printf("Memory not allocated!");
+                    }
+                    else
+                    {
+                        temp->next = new_l;
+                        temp = new_l;
+                        fscanf(acstaff, "%s", temp->name);
+                        fscanf(acstaff, "%s", temp->family);
+                        fscanf(acstaff, "%s", temp->register_date);
+                        fscanf(acstaff, "%s", temp->degree);
+                        fscanf(acstaff, "%s", temp->phone_num);
+                        fscanf(acstaff, "%s", temp->email);
+                        fscanf(acstaff, "%s", temp->username);
+                        fscanf(acstaff, "%s", temp->password);
+                    }
+                }
+            }
+            pras = start;
+            fclose(acstaff);
+        }
+    }
+    if(listac == 1)
+    {
+        listac++;
+        return AcStaffprint();
+    }
+
+    return adminPage();
+}
+void AcStaffprint()
+{
+    listac++;
+    if(listac == 1)
+    {
+        strAcs();
+    }
+    else
+    {
+        struct AcademicStaff *printer;
+        printer = malloc(sizeof(struct AcademicStaff));
+        if(printer == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        else
+        {
+            printer = pras;
+            printf("----------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-30s | %-12s | %-13s |\n","Name","Family","Register Date","Degree","Phone number","Email","Username","Password");
+            printf("----------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            while(printer != NULL)
+            {
+                printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-30s | %-12s | %-13s |\n", printer->name, printer->family, printer->register_date, printer->degree, printer->phone_num, printer->email, printer->username, printer->password);
+                printf("----------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                printer = printer->next;
+            }
+        }
+    }
+}
+int checkNum(char num[30])
+{
+    int i = 0;
+    while(num[i] != '\0')
+    {
+        int check = isdigit(num[i]);
+        if(check == 0)
+        {
+            return 0;
+        }
+        i++;
+    }
+    return 1;
+}
+int checkInput(char char_in[60])
+{
+    int len_in = strlen(char_in);
+    for(int i = 0; i < len_in; i++)
+    {
+        int inputcheck = isalpha(char_in[i]);
+        if(inputcheck == 0)
+        {
+            printf("Invalid input!\n");
+            return 0;
+        }
+    }
+    return 1;
 }
 int checkEmail(char inemail[50])
 {
