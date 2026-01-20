@@ -36,6 +36,7 @@ struct AcademicStaff *gl_ras;
 int list = 0;
 int listac = 0;
 int exitt = 0;
+char USER[60];
 
 void startMenu();
 void adminLogin();
@@ -67,6 +68,8 @@ int checkPhone(char phone[15]);
 int checkPass(char pass[20]);
 int passCompare(char pass[20], char pass_a[20]);
 int userCmp(char user[60]);
+void academicLogin();
+void academicPage();
 void main()
 {
     startMenu();
@@ -74,6 +77,8 @@ void main()
 
 void startMenu()
 {
+    rdDh();
+    rdAs();
     printf("------Student Information Manager (SIM)------\n\n\n");
     printf("LOGIN :\n");
     printf("1. Admin\n2. Department Head\n3. Academic Staff\n4. Exit\n\n");
@@ -86,11 +91,12 @@ void startMenu()
     }
     else if(login_choice_num == 2)
     {
-        printf("2");
+        system("cls");
     }
     else if(login_choice_num == 3)
     {
-        printf("3");
+        system("cls");
+        academicLogin();
     }
     else if(login_choice_num == 4)
     {
@@ -127,7 +133,6 @@ void adminLogin()
         }
         else
         {
-            printf("\n\n");
             break;
         }
     }
@@ -136,8 +141,6 @@ void adminLogin()
 }
 void adminPage()
 {
-    rdDh();
-    rdAs();
     printf("------Admin Page------\n\n\n");
     printf("1. New Department Head\n2. New Academic Staff\n3. List of users\n4. Delete a user\n5. Reports\n6. BackUp\n7. Log out\n\n");
 
@@ -1570,5 +1573,114 @@ int userCmp(char user[60])
             }
         }
         return 1;
+    }
+}
+void academicLogin()
+{
+    struct AcademicStaff *loginu;
+    struct AcademicStaff *loginp;
+    loginu = malloc(sizeof(struct AcademicStaff));
+    if(loginu == NULL)
+    {
+        printf("Mmeory not allocated!");
+    }
+    else
+    {
+        int pass_logu = 0;
+        int pass_logp = 0;
+        printf("Login to Academic Staff account : \n\n");
+        char academic_user[60];
+        for(;;)
+        {
+            loginu = gl_ras;
+            printf("Enter the username : ");
+            scanf("%s", academic_user);
+            while(loginu != NULL)
+            {
+                if(strcmp(academic_user,loginu->username) == 0)
+                {
+                    pass_logu = 1;
+                    char log_pass[60];
+                    strcpy(log_pass,loginu->password);
+                    printf("%s\n\n", log_pass);
+                    loginp = malloc(sizeof(struct AcademicStaff));
+                    if(loginp == NULL)
+                    {
+                        printf("Memory not allocated!");
+                    }
+                    else
+                    {
+                        char academic_pass[60];
+                        for(;;)
+                        {
+                            loginp = loginu;
+                            printf("Enter the password : ");
+                            scanf("%s", academic_pass);
+                            while(loginp != NULL)
+                            {
+                                if(strcmp(academic_pass,log_pass) == 0)
+                                {
+                                    pass_logp = 1;
+                                }
+                                loginp = loginp->next;
+                            }
+                            if(pass_logp == 0)
+                            {
+                                printf("Password is not correct!\n");
+                            }
+                            else if(pass_logp == 1)
+                            {
+                                strcpy(USER,loginu->username);
+                                break;
+                            }
+                        }
+                    }
+                }
+                loginu = loginu->next;
+            }
+            if(pass_logu == 0)
+            {
+                printf("Username not found!\n");
+            }
+            else if(pass_logu == 1)
+            {
+                break;
+            }
+        }
+        system("cls");
+        academicPage();
+    }
+}
+void academicPage()
+{
+    printf("----USER : %s\n\n", USER);
+    printf("------Academic Page------\n\n\n");
+    printf("1. New student\n2. Edit student info\n3. Register grade\n4. Reports\n5. Setting\n6. Log out\n\n");
+
+    int academic_choice_num = numberChoice(6);
+    if(academic_choice_num == 1)
+    {
+        printf("1");
+    }
+    else if(academic_choice_num == 2)
+    {
+        printf("2");
+    }
+    else if(academic_choice_num == 3)
+    {
+        printf("3");
+    }
+    else if(academic_choice_num == 4)
+    {
+        printf("4");
+    }
+    else if(academic_choice_num == 5)
+    {
+        printf("5");
+    }
+    else if(academic_choice_num == 6)
+    {
+        system("cls");
+        return startMenu();
     }
 }
