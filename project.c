@@ -33,6 +33,21 @@ struct AcademicStaff{
 struct AcademicStaff *pras;
 struct AcademicStaff *gl_ras;
 
+struct StudentInfo{
+    char name[60];
+    char family[60];
+    char icode[15];
+    char birth_date[15];
+    char birth_city[50];
+    char study_field[60];
+    char student_number[15];
+    char phone_number[15];
+    char email[50];
+    struct StudentInfo *next;
+};
+struct StudentInfo *prsi;
+struct StudentInfo *gl_sti;
+
 int list = 0;
 int listac = 0;
 int exitt = 0;
@@ -291,7 +306,6 @@ void delUser()
             }
         }
     }
-    return adminPage();
 }
 void reportl()
 {
@@ -1586,12 +1600,12 @@ void academicLogin()
     }
     else
     {
-        int pass_logu = 0;
-        int pass_logp = 0;
         printf("Login to Academic Staff account : \n\n");
         char academic_user[60];
         for(;;)
         {
+            int pass_logu = 0;
+            int pass_logp = 0;
             loginu = gl_ras;
             printf("Enter the username : ");
             scanf("%s", academic_user);
@@ -1599,39 +1613,46 @@ void academicLogin()
             {
                 if(strcmp(academic_user,loginu->username) == 0)
                 {
-                    pass_logu = 1;
-                    char log_pass[60];
-                    strcpy(log_pass,loginu->password);
-                    printf("%s\n\n", log_pass);
-                    loginp = malloc(sizeof(struct AcademicStaff));
-                    if(loginp == NULL)
+                    if(strcmp(loginu->status,"Fired") == 0)
                     {
-                        printf("Memory not allocated!");
+                        pass_logu = 2;
                     }
                     else
                     {
-                        char academic_pass[60];
-                        for(;;)
+                        pass_logu = 1;
+                        char log_pass[60];
+                        strcpy(log_pass,loginu->password);
+                        printf("%s\n\n", log_pass);
+                        loginp = malloc(sizeof(struct AcademicStaff));
+                        if(loginp == NULL)
                         {
-                            loginp = loginu;
-                            printf("Enter the password : ");
-                            scanf("%s", academic_pass);
-                            while(loginp != NULL)
+                            printf("Memory not allocated!");
+                        }
+                        else
+                        {
+                            char academic_pass[60];
+                            for(;;)
                             {
-                                if(strcmp(academic_pass,log_pass) == 0)
+                                loginp = loginu;
+                                printf("Enter the password : ");
+                                scanf("%s", academic_pass);
+                                while(loginp != NULL)
                                 {
-                                    pass_logp = 1;
+                                    if(strcmp(academic_pass,log_pass) == 0)
+                                    {
+                                        pass_logp = 1;
+                                    }
+                                    loginp = loginp->next;
                                 }
-                                loginp = loginp->next;
-                            }
-                            if(pass_logp == 0)
-                            {
-                                printf("Password is not correct!\n");
-                            }
-                            else if(pass_logp == 1)
-                            {
-                                strcpy(USER,loginu->username);
-                                break;
+                                if(pass_logp == 0)
+                                {
+                                    printf("Password is not correct!\n");
+                                }
+                                else if(pass_logp == 1)
+                                {
+                                    strcpy(USER,loginu->username);
+                                    break;
+                                }
                             }
                         }
                     }
@@ -1645,6 +1666,10 @@ void academicLogin()
             else if(pass_logu == 1)
             {
                 break;
+            }
+            else if(pass_logu == 2)
+            {
+                printf("You had been fired!\n");
             }
         }
         system("cls");
@@ -1660,7 +1685,8 @@ void academicPage()
     int academic_choice_num = numberChoice(6);
     if(academic_choice_num == 1)
     {
-        printf("1");
+        system("cls");
+        newStIn();
     }
     else if(academic_choice_num == 2)
     {
@@ -1682,5 +1708,118 @@ void academicPage()
     {
         system("cls");
         return startMenu();
+    }
+}
+void newStIn()
+{
+    FILE *stdinfo;
+    stdinfo = fopen("StudentInfo.txt", "a");
+    if(stdinfo == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        char names[60];
+        char familys[60];
+        char icodes[15];
+        char birth_dates[15];
+        char birth_citys[50];
+        char study_fields[60];
+        char student_numbers[15];
+        char phone_numbers[15];
+        char emails[50];
+        for(;;)
+        {
+            printf("Enter the student's name : ");
+            scanf("%s", names);
+            if(checkInput(names) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the student's family : ");
+            scanf("%s", familys);
+            if(checkInput(familys) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the student's national ID : ");
+            scanf("%s", icodes);
+            if(checkIcode(icodes) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the student's birth date : ");
+            scanf("%s", birth_dates);
+            if(checkDate(birth_dates) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the student's birth city : ");
+            scanf("%s", birth_citys);
+            if(checkInput(birth_citys) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the student's birth city : ");
+            scanf("%s", study_fields);
+            if(checkInput(study_fields) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the student's number : ");
+            scanf("%s", student_numbers);
+            if(checkIcode(student_numbers) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the student's phone number : ");
+            scanf("%s", phone_numbers);
+            if(checkPhone(phone_numbers) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the student's email : ");
+            scanf("%s", emails);
+            if(checkEmail(emails) == 1)
+            {
+                break;
+            }
+        }
+        fprintf(stdinfo, "%s\n", names);
+        fprintf(stdinfo, "%s\n", familys);
+        fprintf(stdinfo, "%s\n", icodes);
+        fprintf(stdinfo, "%s\n", birth_dates);
+        fprintf(stdinfo, "%s\n", birth_citys);
+        fprintf(stdinfo, "%s\n", study_fields);
+        fprintf(stdinfo, "%s\n", student_numbers);
+        fprintf(stdinfo, "%s\n", phone_numbers);
+        fprintf(stdinfo, "%s\n", emails);
+        system("cls");
+
     }
 }
