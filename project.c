@@ -40,6 +40,7 @@ struct StudentInfo{
     char birth_date[15];
     char birth_city[50];
     char study_field[60];
+    char grade[10];
     char student_number[15];
     char phone_number[15];
     char email[50];
@@ -66,6 +67,7 @@ void Asbackup();
 int address_backup(char addr[300]);
 void rdAs();
 void rdDh();
+void rdSi();
 int numberChoice();
 void strDep();
 void newDepHead();
@@ -85,6 +87,10 @@ int passCompare(char pass[20], char pass_a[20]);
 int userCmp(char user[60]);
 void academicLogin();
 void academicPage();
+void newStIn();
+void strStd();
+int numCmp(char std_num[15]);
+
 void main()
 {
     startMenu();
@@ -94,6 +100,7 @@ void startMenu()
 {
     rdDh();
     rdAs();
+    rdSi();
     printf("------Student Information Manager (SIM)------\n\n\n");
     printf("LOGIN :\n");
     printf("1. Admin\n2. Department Head\n3. Academic Staff\n4. Exit\n\n");
@@ -263,8 +270,7 @@ void delUser()
             int found = 0;
             printf("Enter the academic staff username : ");
             scanf("%s", userdelete);
-            getchar();
-            deleteus = pras;
+            deleteus = gl_ras;
             while(deleteus != NULL)
             {
                 if(strcmp(deleteus->username,userdelete) == 0)
@@ -591,6 +597,7 @@ void rdAs()
             else
             {
                 startr = new_lr;
+                tempr = new_lr;
                 fscanf(read, "%s", new_lr->name);
                 fscanf(read, "%s", new_lr->family);
                 fscanf(read, "%s", new_lr->register_date);
@@ -600,7 +607,6 @@ void rdAs()
                 fscanf(read, "%s", new_lr->username);
                 fscanf(read, "%s", new_lr->password);
                 fscanf(read, "%s", new_lr->status);
-                tempr = startr;
                 for(;;)
                 {
                     if(feof(read) != 0)
@@ -620,15 +626,15 @@ void rdAs()
                         {
                             tempr->next = new_lr;
                             tempr = new_lr;
-                            fscanf(read, "%s", tempr->name);
-                            fscanf(read, "%s", tempr->family);
-                            fscanf(read, "%s", tempr->register_date);
-                            fscanf(read, "%s", tempr->degree);
-                            fscanf(read, "%s", tempr->phone_num);
-                            fscanf(read, "%s", tempr->email);
-                            fscanf(read, "%s", tempr->username);
-                            fscanf(read, "%s", tempr->password);
-                            fscanf(read, "%s", tempr->status);
+                            fscanf(read, "%s", new_lr->name);
+                            fscanf(read, "%s", new_lr->family);
+                            fscanf(read, "%s", new_lr->register_date);
+                            fscanf(read, "%s", new_lr->degree);
+                            fscanf(read, "%s", new_lr->phone_num);
+                            fscanf(read, "%s", new_lr->email);
+                            fscanf(read, "%s", new_lr->username);
+                            fscanf(read, "%s", new_lr->password);
+                            fscanf(read, "%s", new_lr->status);
                         }
                     }
                 }
@@ -679,6 +685,7 @@ void rdDh()
             else
             {
                 startr = new_lr;
+                tempr = new_lr;
                 fscanf(read, "%s", new_lr->name);
                 fscanf(read, "%s", new_lr->family);
                 fscanf(read, "%s", new_lr->start_date);
@@ -688,7 +695,6 @@ void rdDh()
                 fscanf(read, "%s", new_lr->email);
                 fscanf(read, "%s", new_lr->username);
                 fscanf(read, "%s", new_lr->password);
-                tempr = startr;
                 for(;;)
                 {
                     if(feof(read) != 0)
@@ -699,7 +705,7 @@ void rdDh()
                     else
                     {
                         oldr = new_lr;
-                        new_lr = malloc(sizeof(struct AcademicStaff));
+                        new_lr = malloc(sizeof(struct DepartmentHead));
                         if(new_lr == NULL)
                         {
                             printf("Memory not allocated!");
@@ -708,19 +714,109 @@ void rdDh()
                         {
                             tempr->next = new_lr;
                             tempr = new_lr;
-                            fscanf(read, "%s", tempr->name);
-                            fscanf(read, "%s", tempr->family);
-                            fscanf(read, "%s", tempr->start_date);
-                            fscanf(read, "%s", tempr->group_name);
+                            fscanf(read, "%s", new_lr->name);
+                            fscanf(read, "%s", new_lr->family);
+                            fscanf(read, "%s", new_lr->start_date);
+                            fscanf(read, "%s", new_lr->group_name);
                             fscanf(read, "%s", new_lr->icode);
-                            fscanf(read, "%s", tempr->phone_num);
-                            fscanf(read, "%s", tempr->email);
-                            fscanf(read, "%s", tempr->username);
-                            fscanf(read, "%s", tempr->password);
+                            fscanf(read, "%s", new_lr->phone_num);
+                            fscanf(read, "%s", new_lr->email);
+                            fscanf(read, "%s", new_lr->username);
+                            fscanf(read, "%s", new_lr->password);
                         }
                     }
                 }
                 gl_rdh = startr;
+                fclose(read);
+            }
+        }
+    }
+}
+void rdSi()
+{
+    struct StudentInfo *startr;
+    struct StudentInfo *tempr, *new_lr, *oldr;
+    FILE *read;
+    read = fopen("StudentInfo.txt", "r");
+    if(read == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        if(feof(read) != 0)
+        {
+            gl_sti = NULL;
+        }
+        else
+        {
+            tempr = malloc(sizeof(struct StudentInfo));
+            if(tempr == NULL)
+            {
+                printf("Memory not allocated!");
+            }
+            new_lr = malloc(sizeof(struct StudentInfo));
+            if(new_lr == NULL)
+            {
+                printf("Memory not allocated!");
+            }
+            oldr = malloc(sizeof(struct StudentInfo));
+            if(oldr == NULL)
+            {
+                printf("Memory not allocated!");
+            }
+            startr = malloc(sizeof(struct StudentInfo));
+            if(startr == NULL)
+            {
+                printf("Memory not allocated!");
+            }
+            else
+            {
+                startr = new_lr;
+                tempr = new_lr;
+                fscanf(read, "%s", new_lr->name);
+                fscanf(read, "%s", new_lr->family);
+                fscanf(read, "%s", new_lr->icode);
+                fscanf(read, "%s", new_lr->birth_date);
+                fscanf(read, "%s", new_lr->birth_city);
+                fscanf(read, "%s", new_lr->study_field);
+                fscanf(read, "%s", new_lr->grade);
+                fscanf(read, "%s", new_lr->student_number);
+                fscanf(read, "%s", new_lr->phone_number);
+                fscanf(read, "%s", new_lr->email);
+                for(;;)
+                {
+                    if(feof(read) != 0)
+                    {
+                        oldr->next = NULL;
+                        break;
+                    }
+                    else
+                    {
+                        oldr = new_lr;
+                        new_lr = malloc(sizeof(struct StudentInfo));
+                        if(new_lr == NULL)
+                        {
+                            printf("Memory not allocated!");
+                        }
+                        else
+                        {
+                            tempr->next = new_lr;
+                            tempr = new_lr;
+                            fscanf(read, "%s", new_lr->name);
+                            fscanf(read, "%s", new_lr->family);
+                            fscanf(read, "%s", new_lr->icode);
+                            fscanf(read, "%s", new_lr->birth_date);
+                            fscanf(read, "%s", new_lr->birth_city);
+                            fscanf(read, "%s", new_lr->study_field);
+                            fscanf(read, "%s", new_lr->grade);
+                            fscanf(read, "%s", new_lr->student_number);
+                            fscanf(read, "%s", new_lr->phone_number);
+                            fscanf(read, "%s", new_lr->email);
+                        }
+                    }
+                }
+                gl_sti = startr;
                 fclose(read);
             }
         }
@@ -761,6 +857,7 @@ void strDep()
         else
         {
             start = new_l;
+            temp = new_l;
             fscanf(dephead, "%s", new_l->name);
             fscanf(dephead, "%s", new_l->family);
             fscanf(dephead, "%s", new_l->start_date);
@@ -770,7 +867,6 @@ void strDep()
             fscanf(dephead, "%s", new_l->email);
             fscanf(dephead, "%s", new_l->username);
             fscanf(dephead, "%s", new_l->password);
-            temp = start;
             for(;;)
             {
                 if(feof(dephead) != 0)
@@ -790,15 +886,15 @@ void strDep()
                     {
                         temp->next = new_l;
                         temp = new_l;
-                        fscanf(dephead, "%s", temp->name);
-                        fscanf(dephead, "%s", temp->family);
-                        fscanf(dephead, "%s", temp->start_date);
-                        fscanf(dephead, "%s", temp->group_name);
-                        fscanf(dephead, "%s", temp->icode);
-                        fscanf(dephead, "%s", temp->phone_num);
-                        fscanf(dephead, "%s", temp->email);
-                        fscanf(dephead, "%s", temp->username);
-                        fscanf(dephead, "%s", temp->password);
+                        fscanf(dephead, "%s", new_l->name);
+                        fscanf(dephead, "%s", new_l->family);
+                        fscanf(dephead, "%s", new_l->start_date);
+                        fscanf(dephead, "%s", new_l->group_name);
+                        fscanf(dephead, "%s", new_l->icode);
+                        fscanf(dephead, "%s", new_l->phone_num);
+                        fscanf(dephead, "%s", new_l->email);
+                        fscanf(dephead, "%s", new_l->username);
+                        fscanf(dephead, "%s", new_l->password);
                     }
                 }
             }
@@ -1148,6 +1244,7 @@ void strAcs()
         else
         {
             start = new_l;
+            temp = new_l;
             fscanf(acstaff, "%s", new_l->name);
             fscanf(acstaff, "%s", new_l->family);
             fscanf(acstaff, "%s", new_l->register_date);
@@ -1157,7 +1254,6 @@ void strAcs()
             fscanf(acstaff, "%s", new_l->username);
             fscanf(acstaff, "%s", new_l->password);
             fscanf(acstaff, "%s", new_l->status);
-            temp = start;
             for(;;)
             {
                 if(feof(acstaff) != 0)
@@ -1177,15 +1273,15 @@ void strAcs()
                     {
                         temp->next = new_l;
                         temp = new_l;
-                        fscanf(acstaff, "%s", temp->name);
-                        fscanf(acstaff, "%s", temp->family);
-                        fscanf(acstaff, "%s", temp->register_date);
-                        fscanf(acstaff, "%s", temp->degree);
-                        fscanf(acstaff, "%s", temp->phone_num);
-                        fscanf(acstaff, "%s", temp->email);
-                        fscanf(acstaff, "%s", temp->username);
-                        fscanf(acstaff, "%s", temp->password);
-                        fscanf(acstaff, "%s", temp->status);
+                        fscanf(acstaff, "%s", new_l->name);
+                        fscanf(acstaff, "%s", new_l->family);
+                        fscanf(acstaff, "%s", new_l->register_date);
+                        fscanf(acstaff, "%s", new_l->degree);
+                        fscanf(acstaff, "%s", new_l->phone_num);
+                        fscanf(acstaff, "%s", new_l->email);
+                        fscanf(acstaff, "%s", new_l->username);
+                        fscanf(acstaff, "%s", new_l->password);
+                        fscanf(acstaff, "%s", new_l->status);
                     }
                 }
             }
@@ -1260,7 +1356,7 @@ void newFile()
         }
         else
         {
-            temp_del = pras;
+            temp_del = gl_ras;
             while(temp_del != NULL)
             {
                 fprintf(newacs, "%s\n", temp_del->name);
@@ -1776,7 +1872,7 @@ void newStIn()
         }
         for(;;)
         {
-            printf("Enter the student's birth city : ");
+            printf("Enter the student's study field : ");
             scanf("%s", study_fields);
             if(checkInput(study_fields) == 1)
             {
@@ -1785,11 +1881,18 @@ void newStIn()
         }
         for(;;)
         {
-            printf("Enter the student's number : ");
+            printf("Enter the student number : ");
             scanf("%s", student_numbers);
             if(checkIcode(student_numbers) == 1)
             {
-                break;
+                if(numCmp(student_numbers) == 0)
+                {
+                    printf("This student number has been taken!\n");
+                }
+                else if(numCmp(student_numbers) == 1)
+                {
+                    break;
+                }
             }
         }
         for(;;)
@@ -1816,10 +1919,140 @@ void newStIn()
         fprintf(stdinfo, "%s\n", birth_dates);
         fprintf(stdinfo, "%s\n", birth_citys);
         fprintf(stdinfo, "%s\n", study_fields);
+        fprintf(stdinfo, "%s\n", "Null");
         fprintf(stdinfo, "%s\n", student_numbers);
         fprintf(stdinfo, "%s\n", phone_numbers);
         fprintf(stdinfo, "%s\n", emails);
+        fclose(stdinfo);
         system("cls");
+        strStd();
+    }
+}
+void strStd()
+{
+    struct StudentInfo *start;
+    struct StudentInfo *temp, *new_l, *old;
+    FILE *stdinfo;
+    stdinfo = fopen("StudentInfo.txt", "r");
+    if(stdinfo == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        temp = malloc(sizeof(struct StudentInfo));
+        if(temp == NULL)
+        {
+            printf("Memory not allocated! 2");
+        }
+        new_l = malloc(sizeof(struct StudentInfo));
+        if(new_l == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        old = malloc(sizeof(struct StudentInfo));
+        if(old == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        start = malloc(sizeof(struct StudentInfo));
+        if(start == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        else
+        {
+            start = new_l;
+            temp = new_l;
+            fscanf(stdinfo, "%s", new_l->name);
+            fscanf(stdinfo, "%s", new_l->family);
+            fscanf(stdinfo, "%s", new_l->icode);
+            fscanf(stdinfo, "%s", new_l->birth_date);
+            fscanf(stdinfo, "%s", new_l->birth_city);
+            fscanf(stdinfo, "%s", new_l->study_field);
+            fscanf(stdinfo, "%s", new_l->grade);
+            fscanf(stdinfo, "%s", new_l->student_number);
+            fscanf(stdinfo, "%s", new_l->phone_number);
+            fscanf(stdinfo, "%s", new_l->email);
+            for(;;)
+            {
+                if(feof(stdinfo) != 0)
+                {
+                    old->next = NULL;
+                    break;
+                }
+                else
+                {
+                    old = new_l;
+                    new_l = malloc(sizeof(struct StudentInfo));
+                    if(new_l == NULL)
+                    {
+                        printf("Memory not allocated!");
+                    }
+                    else
+                    {
+                        temp->next = new_l;
+                        temp = new_l;
+                        fscanf(stdinfo, "%s", new_l->name);
+                        fscanf(stdinfo, "%s", new_l->family);
+                        fscanf(stdinfo, "%s", new_l->icode);
+                        fscanf(stdinfo, "%s", new_l->birth_date);
+                        fscanf(stdinfo, "%s", new_l->birth_city);
+                        fscanf(stdinfo, "%s", new_l->study_field);
+                        fscanf(stdinfo, "%s", new_l->grade);
+                        fscanf(stdinfo, "%s", new_l->student_number);
+                        fscanf(stdinfo, "%s", new_l->phone_number);
+                        fscanf(stdinfo, "%s", new_l->email);
+                    }
+                }
+            }
+            prsi = start;
+            fclose(stdinfo);
+        }
+    }
 
+    return academicPage();
+}
+int numCmp(char std_num[15])
+{
+    struct StudentInfo *stdnum;
+    stdnum = malloc(sizeof(struct StudentInfo));
+    if(stdnum == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        FILE *si;
+        si = fopen("StudentInfo.txt", "r");
+        if(si == NULL)
+        {
+            printf("File can not be opened!");
+        }
+        else
+        {
+            if(feof(si) != 0)
+            {
+                return 1;
+            }
+            else
+            {
+                long long int num_in;
+                long long int num_str;
+                stdnum = gl_sti;
+                sscanf(std_num, "%lld", &num_in);
+                while(stdnum != NULL)
+                {
+                    sscanf(stdnum->student_number, "%lld", &num_str);
+                    if(num_in == num_str)
+                    {
+                        return 0;
+                    }
+                    stdnum = stdnum->next;
+                }
+            }
+        }
+        fclose(si);
+        return 1;
     }
 }
