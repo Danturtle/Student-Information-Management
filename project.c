@@ -40,7 +40,7 @@ struct StudentInfo{
     char birth_date[15];
     char birth_city[50];
     char study_field[60];
-    char grade[10];
+    char gpa[10];
     char student_number[15];
     char phone_number[15];
     char email[50];
@@ -49,10 +49,31 @@ struct StudentInfo{
 struct StudentInfo *prsi;
 struct StudentInfo *gl_sti;
 
+struct CourseList{
+    char course_name[80];
+    char credit_num[5];
+    char course_type[30];
+    char course_code[10];
+    char status[30];
+    struct CourseList *next;
+};
+struct CourseList *gl_cl;
+struct CourseList *prcl;
+
+struct StudentGrade{
+    char course_code[10];
+    char student_number[15];
+    char grade[10];
+    char first_register[15];
+    char user_register[60];
+    struct StudentGrade *next;
+};
+
 int list = 0;
 int listac = 0;
 int exitt = 0;
 char USER[60];
+int ccode = 1000;
 
 void startMenu();
 void adminLogin();
@@ -68,6 +89,7 @@ int address_backup(char addr[300]);
 void rdAs();
 void rdDh();
 void rdSi();
+void rdCe();
 int numberChoice();
 void strDep();
 void newDepHead();
@@ -85,6 +107,10 @@ int checkPhone(char phone[15]);
 int checkPass(char pass[20]);
 int passCompare(char pass[20], char pass_a[20]);
 int userCmp(char user[60]);
+void departmentLogin();
+void departmentPage();
+void newCourse();
+void strCse();
 void academicLogin();
 void academicPage();
 void newStIn();
@@ -101,6 +127,7 @@ void startMenu()
     rdDh();
     rdAs();
     rdSi();
+    rdCe();
     printf("------Student Information Manager (SIM)------\n\n\n");
     printf("LOGIN :\n");
     printf("1. Admin\n2. Department Head\n3. Academic Staff\n4. Exit\n\n");
@@ -114,6 +141,7 @@ void startMenu()
     else if(login_choice_num == 2)
     {
         system("cls");
+        departmentLogin();
     }
     else if(login_choice_num == 3)
     {
@@ -780,7 +808,7 @@ void rdSi()
                 fscanf(read, "%s", new_lr->birth_date);
                 fscanf(read, "%s", new_lr->birth_city);
                 fscanf(read, "%s", new_lr->study_field);
-                fscanf(read, "%s", new_lr->grade);
+                fscanf(read, "%s", new_lr->gpa);
                 fscanf(read, "%s", new_lr->student_number);
                 fscanf(read, "%s", new_lr->phone_number);
                 fscanf(read, "%s", new_lr->email);
@@ -809,7 +837,7 @@ void rdSi()
                             fscanf(read, "%s", new_lr->birth_date);
                             fscanf(read, "%s", new_lr->birth_city);
                             fscanf(read, "%s", new_lr->study_field);
-                            fscanf(read, "%s", new_lr->grade);
+                            fscanf(read, "%s", new_lr->gpa);
                             fscanf(read, "%s", new_lr->student_number);
                             fscanf(read, "%s", new_lr->phone_number);
                             fscanf(read, "%s", new_lr->email);
@@ -817,6 +845,88 @@ void rdSi()
                     }
                 }
                 gl_sti = startr;
+                fclose(read);
+            }
+        }
+    }
+}
+void rdCe()
+{
+    struct CourseList *startr;
+    struct CourseList *tempr, *new_lr, *oldr;
+    FILE *read;
+    read = fopen("CourseList.txt", "r");
+    if(read == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        if(feof(read) != 0)
+        {
+            gl_cl = NULL;
+        }
+        else
+        {
+            tempr = malloc(sizeof(struct CourseList));
+            if(tempr == NULL)
+            {
+                printf("Memory not allocated!");
+            }
+            new_lr = malloc(sizeof(struct CourseList));
+            if(new_lr == NULL)
+            {
+                printf("Memory not allocated!");
+            }
+            oldr = malloc(sizeof(struct CourseList));
+            if(oldr == NULL)
+            {
+                printf("Memory not allocated!");
+            }
+            startr = malloc(sizeof(struct CourseList));
+            if(startr == NULL)
+            {
+                printf("Memory not allocated!");
+            }
+            else
+            {
+                startr = new_lr;
+                tempr = new_lr;
+                fscanf(read, "%s", new_lr->course_name);
+                fscanf(read, "%s", new_lr->credit_num);
+                fscanf(read, "%s", new_lr->course_type);
+                fscanf(read, "%s", new_lr->course_code);
+                fscanf(read, "%s", new_lr->course_name);
+
+                for(;;)
+                {
+                    if(feof(read) != 0)
+                    {
+                        oldr->next = NULL;
+                        break;
+                    }
+                    else
+                    {
+                        ccode++;
+                        oldr = new_lr;
+                        new_lr = malloc(sizeof(struct StudentInfo));
+                        if(new_lr == NULL)
+                        {
+                            printf("Memory not allocated!");
+                        }
+                        else
+                        {
+                            tempr->next = new_lr;
+                            tempr = new_lr;
+                            fscanf(read, "%s", new_lr->course_name);
+                            fscanf(read, "%s", new_lr->credit_num);
+                            fscanf(read, "%s", new_lr->course_type);
+                            fscanf(read, "%s", new_lr->course_code);
+                            fscanf(read, "%s", new_lr->course_name);
+                        }
+                    }
+                }
+                gl_cl = startr;
                 fclose(read);
             }
         }
@@ -1382,6 +1492,7 @@ int checkNum(char num[30])
         int check = isdigit(num[i]);
         if(check == 0)
         {
+            printf("Invalid input!\n");
             return 0;
         }
         i++;
@@ -1504,7 +1615,6 @@ int checkIcode(char code[15])
     }
     if(checkNum(code) == 0)
     {
-        printf("Invalid input!\n");
         return 0;
     }
     return 1;
@@ -1515,19 +1625,16 @@ int checkPhone(char phone[15])
     int lenp = strlen(phone);
     if(lenp != 11)
     {
-        printf("Invalid input! 1\n");
+        printf("Invalid input!\n");
         return 0;
     }
     if(checkNum(phone) == 0)
     {
-        printf("Invalid input! 2\n");
         return 0;
     }
     if(phone[0] != '0' || phone[1] != '9')
     {
-        printf("%c\n", phone[0]);
-        printf("%c\n", phone[1]);
-        printf("Invalid input! 3\n");
+        printf("Invalid input!\n");
         return 0;
     }
     return 1;
@@ -1685,6 +1792,124 @@ int userCmp(char user[60])
         return 1;
     }
 }
+void departmentLogin()
+{
+    struct DepartmentHead *loginu;
+    struct DepartmentHead *loginp;
+    loginu = malloc(sizeof(struct DepartmentHead));
+    if(loginu == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        printf("Login to Department Head account : \n\n");
+        char department_user[60];
+        for(;;)
+        {
+            int pass_logu = 0;
+            int pass_logp = 0;
+            loginu = gl_rdh;
+            printf("Enter the username : ");
+            scanf("%s", department_user);
+            while(loginu != NULL)
+            {
+                if(strcmp(department_user,loginu->username) == 0)
+                {
+                    pass_logu = 1;
+                    char log_pass[60];
+                    strcpy(log_pass,loginu->password);
+                    printf("%s\n\n", log_pass);
+                    loginp = malloc(sizeof(struct DepartmentHead));
+                    if(loginp == NULL)
+                    {
+                        printf("Memory not allocated!");
+                    }
+                    else
+                    {
+                        char department_pass[60];
+                        for(;;)
+                        {
+                            loginp = loginu;
+                            printf("Enter the password : ");
+                            scanf("%s", department_pass);
+                            while(loginp != NULL)
+                            {
+                                if(strcmp(department_pass,log_pass) == 0)
+                                {
+                                    pass_logp = 1;
+                                }
+                                loginp = loginp->next;
+                            }
+                            if(pass_logp == 0)
+                            {
+                                printf("Password is not correct!\n");
+                            }
+                            else if(pass_logp == 1)
+                            {
+                                strcpy(USER,loginu->username);
+                                break;
+                            }
+                        }
+                    }
+                }
+                loginu = loginu->next;
+            }
+            if(pass_logu == 0)
+            {
+                printf("Username not found!\n");
+            }
+            else if(pass_logu == 1)
+            {
+                break;
+            }
+        }
+        system("cls");
+        departmentPage();
+    }
+}
+void departmentPage()
+{
+    printf("----USER : %s\n\n", USER);
+    printf("------Department Head Page------\n\n\n");
+    printf("1. Register a new course\n2. Enter student's grade\n3. Edit student's grade\n4. Edit course information\n5. Delete course information\n6. Reports\n7. Setting\n8. Log out\n\n");
+
+    int department_choice_num = numberChoice(8);
+    if(department_choice_num == 1)
+    {
+        system("cls");
+        newCourse();
+    }
+    else if(department_choice_num == 2)
+    {
+        printf("2");
+    }
+    else if(department_choice_num == 3)
+    {
+        printf("3");
+    }
+    else if(department_choice_num == 4)
+    {
+        printf("4");
+    }
+    else if(department_choice_num == 5)
+    {
+        printf("5");
+    }
+    else if(department_choice_num == 6)
+    {
+        printf("6");
+    }
+    else if(department_choice_num == 7)
+    {
+        printf("7");
+    }
+    else if(department_choice_num == 8)
+    {
+        system("cls");
+        return startMenu();
+    }
+}
 void academicLogin()
 {
     struct AcademicStaff *loginu;
@@ -1692,7 +1917,7 @@ void academicLogin()
     loginu = malloc(sizeof(struct AcademicStaff));
     if(loginu == NULL)
     {
-        printf("Mmeory not allocated!");
+        printf("Memory not allocated!");
     }
     else
     {
@@ -1775,7 +2000,7 @@ void academicLogin()
 void academicPage()
 {
     printf("----USER : %s\n\n", USER);
-    printf("------Academic Page------\n\n\n");
+    printf("------Academic Staff Page------\n\n\n");
     printf("1. New student\n2. Edit student info\n3. Register grade\n4. Reports\n5. Setting\n6. Log out\n\n");
 
     int academic_choice_num = numberChoice(6);
@@ -1805,6 +2030,144 @@ void academicPage()
         system("cls");
         return startMenu();
     }
+}
+void newCourse()
+{
+    FILE *ncourse;
+    ncourse = fopen("CourseList.txt", "a");
+    if(ncourse == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        char cname[80];
+        char ccredit[5];
+        char ctype[30];
+        for(;;)
+        {
+            printf("Enter the course name : ");
+            scanf("%s", cname);
+            if(checkInput(cname) == 1)
+            {
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the number of course credits : ");
+            scanf("%s", ccredit);
+            if(checkNum(ccredit) == 1)
+            {
+                int cnum;
+                sscanf(ccredit, "%d", &cnum);
+                if(cnum > 3 || cnum == 0)
+                {
+                    printf("Invalid input\n");
+                }
+                else
+                {
+                    break;
+                }
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the course type (Theory, Practical, Laboratory, Workshop) : ");
+            scanf("%s", ctype);
+            if(strcmp(ctype,"Theory") != 0 && strcmp(ctype,"Practical") != 0 && strcmp(ctype,"Laboratory") != 0 && strcmp(ctype,"Workshop") != 0)
+            {
+                printf("Invalid input!\n");
+            }
+            else
+            {
+                break;
+            }
+        }
+        fprintf(ncourse, "%s\n", cname);
+        fprintf(ncourse, "%s\n", ccredit);
+        fprintf(ncourse, "%s\n", ctype);
+        fprintf(ncourse, "%d\n", ccode);
+        fprintf(ncourse, "%s\n", "Active");
+        fclose(ncourse);
+        system("cls");
+        strCse();
+    }
+}
+void strCse()
+{
+    struct CourseList *start;
+    struct CourseList *temp, *new_l, *old;
+    FILE *read;
+    read = fopen("CourseList.txt", "r");
+    if(read == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        temp = malloc(sizeof(struct CourseList));
+        if(temp == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        new_l = malloc(sizeof(struct CourseList));
+        if(new_l == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        old = malloc(sizeof(struct CourseList));
+        if(old == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        start = malloc(sizeof(struct CourseList));
+        if(start == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        else
+        {
+            start = new_l;
+            temp = new_l;
+            fscanf(read, "%s", new_l->course_name);
+            fscanf(read, "%s", new_l->credit_num);
+            fscanf(read, "%s", new_l->course_type);
+            fscanf(read, "%d", new_l->course_code);
+            fscanf(read, "%s", new_l->course_name);
+            for(;;)
+            {
+                if(feof(read) != 0)
+                {
+                    old->next = NULL;
+                    break;
+                }
+                else
+                {
+                    ccode++;
+                    old = new_l;
+                    new_l = malloc(sizeof(struct CourseList));
+                    if(new_l == NULL)
+                    {
+                        printf("Memory not allocated!");
+                    }
+                    else
+                    {
+                        temp->next = new_l;
+                        temp = new_l;
+                        fscanf(read, "%s", new_l->course_name);
+                        fscanf(read, "%s", new_l->credit_num);
+                        fscanf(read, "%s", new_l->course_type);
+                        fscanf(read, "%d", new_l->course_code);
+                        fscanf(read, "%s", new_l->course_name);
+                    }
+                }
+            }
+            prcl = start;
+            fclose(read);
+        }
+    }
+    return departmentPage();
 }
 void newStIn()
 {
@@ -1970,7 +2333,7 @@ void strStd()
             fscanf(stdinfo, "%s", new_l->birth_date);
             fscanf(stdinfo, "%s", new_l->birth_city);
             fscanf(stdinfo, "%s", new_l->study_field);
-            fscanf(stdinfo, "%s", new_l->grade);
+            fscanf(stdinfo, "%s", new_l->gpa);
             fscanf(stdinfo, "%s", new_l->student_number);
             fscanf(stdinfo, "%s", new_l->phone_number);
             fscanf(stdinfo, "%s", new_l->email);
@@ -1999,7 +2362,7 @@ void strStd()
                         fscanf(stdinfo, "%s", new_l->birth_date);
                         fscanf(stdinfo, "%s", new_l->birth_city);
                         fscanf(stdinfo, "%s", new_l->study_field);
-                        fscanf(stdinfo, "%s", new_l->grade);
+                        fscanf(stdinfo, "%s", new_l->gpa);
                         fscanf(stdinfo, "%s", new_l->student_number);
                         fscanf(stdinfo, "%s", new_l->phone_number);
                         fscanf(stdinfo, "%s", new_l->email);
