@@ -2,6 +2,7 @@
 #include<string.h>
 #include<ctype.h>
 #include<stdlib.h>
+#include<time.h>
 
 struct DepartmentHead{
     char name[60];
@@ -53,12 +54,12 @@ struct CourseList{
     char course_name[80];
     char credit_num[5];
     char course_type[30];
-    char course_code[10];
+    int course_code;
     char status[30];
     struct CourseList *next;
 };
-struct CourseList *gl_cl;
 struct CourseList *prcl;
+struct CourseList *gl_cl;
 
 struct StudentGrade{
     char course_code[10];
@@ -68,6 +69,8 @@ struct StudentGrade{
     char user_register[60];
     struct StudentGrade *next;
 };
+struct StudentGrade *prsg;
+struct StudentGrade *gl_sg;
 
 int list = 0;
 int listac = 0;
@@ -105,6 +108,7 @@ int checkDate(char date[15]);
 int checkIcode(char code[15]);
 int checkPhone(char phone[15]);
 int checkPass(char pass[20]);
+int checkGrade(char grade_check[10]);
 int passCompare(char pass[20], char pass_a[20]);
 int userCmp(char user[60]);
 void departmentLogin();
@@ -113,6 +117,7 @@ void newCourse();
 void strCse();
 void academicLogin();
 void academicPage();
+void newGrade();
 void newStIn();
 void strStd();
 int numCmp(char std_num[15]);
@@ -895,7 +900,7 @@ void rdCe()
                 fscanf(read, "%s", new_lr->course_name);
                 fscanf(read, "%s", new_lr->credit_num);
                 fscanf(read, "%s", new_lr->course_type);
-                fscanf(read, "%s", new_lr->course_code);
+                fscanf(read, "%d", &new_lr->course_code);
                 fscanf(read, "%s", new_lr->course_name);
 
                 for(;;)
@@ -921,7 +926,7 @@ void rdCe()
                             fscanf(read, "%s", new_lr->course_name);
                             fscanf(read, "%s", new_lr->credit_num);
                             fscanf(read, "%s", new_lr->course_type);
-                            fscanf(read, "%s", new_lr->course_code);
+                            fscanf(read, "%d", &new_lr->course_code);
                             fscanf(read, "%s", new_lr->course_name);
                         }
                     }
@@ -1713,6 +1718,36 @@ int checkPass(char pass[20])
     }
     return 1;
 }
+int checkGrade(char grade_check[10])
+{
+    int i = 0;
+    int dot = 0;
+    while(grade_check[i] != '\0')
+    {
+        int gcheck = isdigit(grade_check[i]);
+        if(grade_check[0] == '.')
+        {
+            printf("Invalid input!\n");
+            return 0;
+        }
+        else if(grade_check[i] == '.')
+        {
+            dot++;
+            if(dot > 1)
+            {
+                printf("Invalid input!\n");
+                return 0;
+            }
+        }
+        else if(gcheck == 0)
+        {
+            printf("Invalid input!\n");
+            return 0;
+        }
+        i++;
+    }
+    return 1;
+}
 int passCompare(char pass[20], char pass_a[20])
 {
     if(strcmp(pass,pass_a) != 0)
@@ -1882,7 +1917,8 @@ void departmentPage()
     }
     else if(department_choice_num == 2)
     {
-        printf("2");
+        system("cls");
+        newGrade();
     }
     else if(department_choice_num == 3)
     {
@@ -2133,7 +2169,7 @@ void strCse()
             fscanf(read, "%s", new_l->course_name);
             fscanf(read, "%s", new_l->credit_num);
             fscanf(read, "%s", new_l->course_type);
-            fscanf(read, "%d", new_l->course_code);
+            fscanf(read, "%d", &new_l->course_code);
             fscanf(read, "%s", new_l->course_name);
             for(;;)
             {
@@ -2158,7 +2194,7 @@ void strCse()
                         fscanf(read, "%s", new_l->course_name);
                         fscanf(read, "%s", new_l->credit_num);
                         fscanf(read, "%s", new_l->course_type);
-                        fscanf(read, "%d", new_l->course_code);
+                        fscanf(read, "%d", &new_l->course_code);
                         fscanf(read, "%s", new_l->course_name);
                     }
                 }
@@ -2168,6 +2204,112 @@ void strCse()
         }
     }
     return departmentPage();
+}
+void newGrade()
+{
+    FILE *ngrade;
+    ngrade = fopen("StudentGrade.txt", "a");
+    if(ngrade == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        char gnumber[15];
+        char gcode[10];
+        int gcode_num;
+        char gpa[10];
+        char gdate[15];
+        char guser[60];
+        for(;;)
+        {
+            printf("Enter the student number : ");
+            scanf("%s", gnumber);
+            if(checkIcode(gnumber) == 1)
+            {
+                struct StudentInfo *stdnumber;
+                stdnumber = malloc(sizeof(struct StudentInfo));
+                if(stdnumber == NULL)
+                {
+                    printf("Memory not allocated!");
+                }
+                else
+                {
+                    int oknum = 0;
+                    stdnumber = gl_sti;
+                    while(stdnumber != NULL)
+                    {
+                        if(strcmp(gnumber,stdnumber->student_number) == 0)
+                        {
+                            oknum = 1;
+                            break;
+                        }
+                        stdnumber = stdnumber->next;
+                    }
+                    if(oknum == 1)
+                    {
+                        break;
+                    }
+                    else
+                    {
+                        printf("Student not found!\n");
+                    }
+                }
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the course code : ");
+            scanf("%s", gcode);
+            struct CourseList *rdcode;
+            rdcode = malloc(sizeof(struct CourseList));
+            if(rdcode == NULL)
+            {
+                printf("Memory not allocated!");
+            }
+            else
+            {
+                sscanf(gcode, "%d", &gcode_num);
+                int done = 0;
+                rdcode = gl_cl;
+                while(rdcode != NULL)
+                {
+                    if(gcode_num == rdcode->course_code)
+                    {
+                        done = 1;
+                        break;
+                    }
+                    rdcode = rdcode->next;
+                }
+                if(done == 1)
+                {
+                    break;
+                }
+                else
+                {
+                    printf("Course code not found!\n");
+                }
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the grade : ");
+            scanf("%s", gpa);
+            if(checkGrade(gpa) == 1)
+            {
+                break;
+            }
+        }
+        time_t reg = time(NULL);
+        strftime(gdate, sizeof(gdate), "%Y/%m/%d", localtime(&reg));
+        fprintf(ngrade, "%s\n", gnumber);
+        fprintf(ngrade, "%d\n", gcode_num);
+        fprintf(ngrade, "%s\n", gpa);
+        fprintf(ngrade, "%s\n", gdate);
+        fprintf(ngrade, "%s\n", USER);
+        fclose(ngrade);
+        system("cls");
+    }
 }
 void newStIn()
 {
