@@ -62,9 +62,9 @@ struct CourseList *prcl;
 struct CourseList *gl_cl;
 
 struct StudentGrade{
-    char course_code[10];
     char student_number[15];
-    char grade[10];
+    int course_code;
+    float grade;
     char first_register[15];
     char user_register[60];
     struct StudentGrade *next;
@@ -118,6 +118,7 @@ void strCse();
 void academicLogin();
 void academicPage();
 void newGrade();
+void strGde();
 void newStIn();
 void strStd();
 int numCmp(char std_num[15]);
@@ -2219,6 +2220,7 @@ void newGrade()
         char gcode[10];
         int gcode_num;
         char gpa[10];
+        float gpa_num;
         char gdate[15];
         char guser[60];
         for(;;)
@@ -2297,19 +2299,105 @@ void newGrade()
             scanf("%s", gpa);
             if(checkGrade(gpa) == 1)
             {
-                break;
+                sscanf(gpa, "%f", &gpa_num);
+                if(gpa_num > 20.00)
+                {
+                    printf("Invalid input!\n");
+                }
+                else
+                {
+                    break;
+                }
             }
         }
         time_t reg = time(NULL);
         strftime(gdate, sizeof(gdate), "%Y/%m/%d", localtime(&reg));
         fprintf(ngrade, "%s\n", gnumber);
         fprintf(ngrade, "%d\n", gcode_num);
-        fprintf(ngrade, "%s\n", gpa);
+        fprintf(ngrade, "%.2f\n", gpa_num);
         fprintf(ngrade, "%s\n", gdate);
         fprintf(ngrade, "%s\n", USER);
         fclose(ngrade);
         system("cls");
     }
+}
+void strGde()
+{
+    struct StudentGrade *start;
+    struct StudentGrade *temp, *new_l, *old;
+    FILE *read;
+    read = fopen("StudentGrade.txt", "r");
+    if(read == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        temp = malloc(sizeof(struct StudentGrade));
+        if(temp == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        new_l = malloc(sizeof(struct StudentGrade));
+        if(new_l == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        old = malloc(sizeof(struct StudentGrade));
+        if(old == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        start = malloc(sizeof(struct StudentGrade));
+        if(start == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        else
+        {
+            start = new_l;
+            temp = new_l;
+            fscanf(read, "%s", new_l->student_number);
+            fscanf(read, "%d", &new_l->course_code);
+            fscanf(read, "%.2f", &new_l->grade);
+            fscanf(read, "%s", new_l->first_register);
+            fscanf(read, "%s", new_l->user_register);
+            for(;;)
+            {
+                if(feof(read) != 0)
+                {
+                    old->next = NULL;
+                    break;
+                }
+                else
+                {
+                    old = new_l;
+                    new_l = malloc(sizeof(struct StudentGrade));
+                    if(new_l == NULL)
+                    {
+                        printf("Memory not allocated!");
+                    }
+                    else
+                    {
+                        temp->next = new_l;
+                        temp = new_l;
+                        fscanf(read, "%s", new_l->student_number);
+                        fscanf(read, "%d", &new_l->course_code);
+                        fscanf(read, "%.2f", &new_l->grade);
+                        fscanf(read, "%s", new_l->first_register);
+                        fscanf(read, "%s", new_l->user_register);
+                    }
+                }
+            }
+            prsg = start;
+            free(start);
+            free(new_l);
+            free(temp);
+            free(old);
+            fclose(read);
+        }
+    }
+    return departmentPage();
 }
 void newStIn()
 {
