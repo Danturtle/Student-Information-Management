@@ -128,6 +128,7 @@ void editCname();
 void editCnumber();
 void editCtype();
 void newCoursefile();
+void delCourse();
 void newStIn();
 void strStd();
 int numCmp(char std_num[15]);
@@ -312,7 +313,6 @@ void delUser()
 {
     struct AcademicStaff *deleteus;
     char userdelete[60];
-    printf("--------Delete an Academic Staff--------\n");
     deleteus = malloc(sizeof(struct AcademicStaff));
     if(deleteus == NULL)
     {
@@ -322,6 +322,7 @@ void delUser()
     {
         for(;;)
         {
+            printf("--------Delete an Academic Staff--------\n");
             int found = 0;
             printf("Enter the academic staff username : ");
             scanf("%s", userdelete);
@@ -340,6 +341,7 @@ void delUser()
                         strcpy(deleteus->status,"Fired");
                         found++;
                         newFile();
+                        printf("\nDONE!\n");
                         break;
                     }
                 }
@@ -347,7 +349,7 @@ void delUser()
             }
             if(found == 0)
             {
-                printf("Username not found!\n");
+                printf("\nUsername not found!\n");
             }
             char exitd[10];
             char againd[10];
@@ -358,10 +360,11 @@ void delUser()
                 if(strcmp(exitd,"exit") == 0)
                 {
                     system("cls");
-                    return adminPage();
+                    adminPage();
                 }
                 else if(strcmp(againd,"again"))
                 {
+                    system("cls");
                     break;
                 }
             }
@@ -2072,7 +2075,8 @@ void departmentPage()
     }
     else if(department_choice_num == 5)
     {
-        printf("5");
+        system("cls");
+        delCourse();
     }
     else if(department_choice_num == 6)
     {
@@ -2193,7 +2197,8 @@ void academicPage()
     }
     else if(academic_choice_num == 3)
     {
-        printf("3");
+        system("cls");
+        newGrade();
     }
     else if(academic_choice_num == 4)
     {
@@ -2956,6 +2961,70 @@ void newCoursefile()
             }
         }
         fclose(newfcourse);
+    }
+}
+void delCourse()
+{
+    struct CourseList *deletec;
+    char delcourse[15];
+    int delcourse_num;
+    deletec = malloc(sizeof(struct CourseList));
+    if(deletec == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        for(;;)
+        {
+            printf("--------Delete a Course--------\n");
+            int found = 0;
+            printf("Enter the course code : ");
+            scanf("%s", delcourse);
+            deletec = gl_cl;
+            while(deletec != NULL)
+            {
+                sscanf(delcourse, "%d", &delcourse_num);
+                if(deletec->course_code == delcourse_num)
+                {
+                    if(strcmp(deletec->status,"Not-Active") == 0)
+                    {
+                        printf("\nThis course has been deleted before!\n");
+                        found++;
+                    }
+                    else
+                    {
+                        strcpy(deletec->status,"Not-Active");
+                        found++;
+                        newCoursefile();
+                        printf("\nDONE!\n");
+                        break;
+                    }
+                }
+                deletec = deletec->next;
+            }
+            if(found == 0)
+            {
+                printf("\nCourse not found!\n");
+            }
+            char exitd[10];
+            char againd[10];
+            for(;;)
+            {
+                printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
+                scanf("%s", exitd);
+                if(strcmp(exitd,"exit") == 0)
+                {
+                    system("cls");
+                    departmentPage();
+                }
+                else if(strcmp(againd,"again"))
+                {
+                    system("cls");
+                    break;
+                }
+            }
+        }
     }
 }
 void newStIn()
