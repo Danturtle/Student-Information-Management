@@ -3,6 +3,7 @@
 #include<ctype.h>
 #include<stdlib.h>
 #include<time.h>
+#include<windows.h>
 
 struct DepartmentHead{
     char name[60];
@@ -129,6 +130,14 @@ void editCnumber();
 void editCtype();
 void newCoursefile();
 void delCourse();
+void depSettingl();
+void dsettingPhone();
+void dsettingEmail();
+void dsettingPassword();
+void acsSettingl();
+void asettingPhone();
+void asettingEmail();
+void asettingPassword();
 void newStIn();
 void strStd();
 int numCmp(char std_num[15]);
@@ -1632,6 +1641,42 @@ void newFile()
         fclose(newacs);
     }
 }
+void newDepfile()
+{
+    FILE *newdep;
+    newdep = fopen("DepartmentHead.txt", "w");
+    struct DepartmentHead *temp_depu;
+    if(newdep == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        temp_depu = malloc(sizeof(struct DepartmentHead));
+        if(temp_depu == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        else
+        {
+            temp_depu = gl_rdh;
+            while(temp_depu != NULL)
+            {
+                fprintf(newdep, "%s\n", temp_depu->name);
+                fprintf(newdep, "%s\n", temp_depu->family);
+                fprintf(newdep, "%s\n", temp_depu->start_date);
+                fprintf(newdep, "%s\n", temp_depu->group_name);
+                fprintf(newdep, "%s\n", temp_depu->icode);
+                fprintf(newdep, "%s\n", temp_depu->phone_num);
+                fprintf(newdep, "%s\n", temp_depu->email);
+                fprintf(newdep, "%s\n", temp_depu->username);
+                fprintf(newdep, "%s\n", temp_depu->password);
+                temp_depu = temp_depu->next;
+            }
+        }
+        fclose(newdep);
+    }
+}
 int checkNum(char num[30])
 {
     int i = 0;
@@ -2084,12 +2129,13 @@ void departmentPage()
     }
     else if(department_choice_num == 7)
     {
-        printf("7");
+        system("cls");
+        depSettingl();
     }
     else if(department_choice_num == 8)
     {
         system("cls");
-        return startMenu();
+        startMenu();
     }
 }
 void academicLogin()
@@ -2206,12 +2252,13 @@ void academicPage()
     }
     else if(academic_choice_num == 5)
     {
-        printf("5");
+        system("cls");
+        acsSettingl();
     }
     else if(academic_choice_num == 6)
     {
         system("cls");
-        return startMenu();
+        startMenu();
     }
 }
 void newCourse()
@@ -3023,6 +3070,344 @@ void delCourse()
                     system("cls");
                     break;
                 }
+            }
+        }
+    }
+}
+void depSettingl()
+{
+    printf("--------Setting--------\n----USER : %s\n\n\n", USER);
+    printf("1. Change phone number\n2. Change email\n3. Change password\n4. Exit\n\n");
+
+    int setting_dep_choice = numberChoice(4);
+    if(setting_dep_choice == 1)
+    {
+        system("cls");
+        dsettingPhone();
+    }
+    else if(setting_dep_choice == 2)
+    {
+        system("cls");
+        dsettingEmail();
+    }
+    else if(setting_dep_choice == 3)
+    {
+        system("cls");
+        dsettingPassword();
+    }
+    else if(setting_dep_choice == 4)
+    {
+        system("cls");
+        departmentPage();
+    }
+}
+void dsettingPhone()
+{
+    struct DepartmentHead *cur_phone;
+    cur_phone = malloc(sizeof(struct DepartmentHead));
+    if(cur_phone == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        for(;;)
+        {
+            int changed = 0;
+            char newphone_num[15];
+            cur_phone = gl_rdh;
+            while(cur_phone != NULL)
+            {
+                if(strcmp(cur_phone->username,USER) == 0)
+                {
+                    printf("Current phone number : %s\n", cur_phone->phone_num);
+                    break;
+                }
+                cur_phone = cur_phone->next;
+            }
+            for(;;)
+            {
+                printf("Enter your new phone number : ");
+                scanf("%s", newphone_num);
+                if(checkPhone(newphone_num) == 1)
+                {
+                    changed = 1;
+                    strcpy(cur_phone->phone_num,newphone_num);
+                    newDepfile();
+                    break;
+                }
+            }
+            if(changed == 1)
+            {
+                printf("\nDONE!\n\n");
+                printf("Returning to setting page...");
+                Sleep(3000);
+                system("cls");
+                depSettingl();
+            }
+        }
+    }
+}
+void dsettingEmail()
+{
+    struct DepartmentHead *cur_email;
+    cur_email = malloc(sizeof(struct DepartmentHead));
+    if(cur_email == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        for(;;)
+        {
+            int changed = 0;
+            char newemail[50];
+            cur_email = gl_rdh;
+            while(cur_email != NULL)
+            {
+                if(strcmp(cur_email->username,USER) == 0)
+                {
+                    printf("Current email : %s\n", cur_email->email);
+                    break;
+                }
+                cur_email = cur_email->next;
+            }
+            for(;;)
+            {
+                printf("Enter your new email : ");
+                scanf("%s", newemail);
+                if(checkEmail(newemail) == 1)
+                {
+                    changed = 1;
+                    strcpy(cur_email->email,newemail);
+                    newDepfile();
+                    break;
+                }
+            }
+            if(changed == 1)
+            {
+                printf("\nDONE!\n\n");
+                printf("Returning to setting page...");
+                Sleep(3000);
+                system("cls");
+                depSettingl();
+            }
+        }
+    }
+}
+void dsettingPassword()
+{
+    struct DepartmentHead *cur_password;
+    cur_password = malloc(sizeof(struct DepartmentHead));
+    if(cur_password == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        for(;;)
+        {
+            int changed = 0;
+            char newpass[15];
+            cur_password = gl_rdh;
+            while(cur_password != NULL)
+            {
+                if(strcmp(cur_password->username,USER) == 0)
+                {
+                    printf("Current password : %s\n", cur_password->password);
+                    break;
+                }
+                cur_password = cur_password->next;
+            }
+            for(;;)
+            {
+                printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
+                printf("Enter the department head's password : ");
+                scanf("%s", newpass);
+                if(checkPass(newpass) == 1)
+                {
+                    changed = 1;
+                    strcpy(cur_password->password,newpass);
+                    newDepfile();
+                    break;
+                }
+            }
+            if(changed == 1)
+            {
+                printf("\nDONE!\n\n");
+                printf("Returning to setting page...");
+                Sleep(3000);
+                system("cls");
+                depSettingl();
+            }
+        }
+    }
+}
+void acsSettingl()
+{
+    printf("--------Setting--------\n----USER : %s\n\n\n", USER);
+    printf("1. Change phone number\n2. Change email\n3. Change password\n4. Exit\n\n");
+
+    int setting_acs_choice = numberChoice(4);
+    if(setting_acs_choice == 1)
+    {
+        system("cls");
+        asettingPhone();
+    }
+    else if(setting_acs_choice == 2)
+    {
+        system("cls");
+        asettingEmail();
+    }
+    else if(setting_acs_choice == 3)
+    {
+        system("cls");
+        asettingPassword();
+    }
+    else if(setting_acs_choice == 4)
+    {
+        system("cls");
+        academicPage();
+    }
+}
+void asettingPhone()
+{
+    struct AcademicStaff *cur_phonea;
+    cur_phonea = malloc(sizeof(struct AcademicStaff));
+    if(cur_phonea == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        for(;;)
+        {
+            int changed = 0;
+            char newphone_numa[15];
+            cur_phonea = gl_ras;
+            while(cur_phonea != NULL)
+            {
+                if(strcmp(cur_phonea->username,USER) == 0)
+                {
+                    printf("Current phone number : %s\n", cur_phonea->phone_num);
+                    break;
+                }
+                cur_phonea = cur_phonea->next;
+            }
+            for(;;)
+            {
+                printf("Enter your new phone number : ");
+                scanf("%s", newphone_numa);
+                if(checkPhone(newphone_numa) == 1)
+                {
+                    changed = 1;
+                    strcpy(cur_phonea->phone_num,newphone_numa);
+                    newFile();
+                    break;
+                }
+            }
+            if(changed == 1)
+            {
+                printf("\nDONE!\n\n");
+                printf("Returning to setting page...");
+                Sleep(3000);
+                system("cls");
+                acsSettingl();
+            }
+        }
+    }
+}
+void asettingEmail()
+{
+    struct AcademicStaff *cur_emaila;
+    cur_emaila = malloc(sizeof(struct AcademicStaff));
+    if(cur_emaila == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        for(;;)
+        {
+            int changed = 0;
+            char newemaila[50];
+            cur_emaila = gl_ras;
+            while(cur_emaila != NULL)
+            {
+                if(strcmp(cur_emaila->username,USER) == 0)
+                {
+                    printf("Current email : %s\n", cur_emaila->email);
+                    break;
+                }
+                cur_emaila = cur_emaila->next;
+            }
+            for(;;)
+            {
+                printf("Enter your new email : ");
+                scanf("%s", newemaila);
+                if(checkEmail(newemaila) == 1)
+                {
+                    changed = 1;
+                    strcpy(cur_emaila->email,newemaila);
+                    newFile();
+                    break;
+                }
+            }
+            if(changed == 1)
+            {
+                printf("\nDONE!\n\n");
+                printf("Returning to setting page...");
+                Sleep(3000);
+                system("cls");
+                acsSettingl();
+            }
+        }
+    }
+}
+void asettingPassword()
+{
+    struct AcademicStaff *cur_passworda;
+    cur_passworda = malloc(sizeof(struct AcademicStaff));
+    if(cur_passworda == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        for(;;)
+        {
+            int changed = 0;
+            char newpassa[15];
+            cur_passworda = gl_ras;
+            while(cur_passworda != NULL)
+            {
+                if(strcmp(cur_passworda->username,USER) == 0)
+                {
+                    printf("Current password : %s\n", cur_passworda->password);
+                    break;
+                }
+                cur_passworda = cur_passworda->next;
+            }
+            for(;;)
+            {
+                printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
+                printf("Enter the department head's password : ");
+                scanf("%s", newpassa);
+                if(checkPass(newpassa) == 1)
+                {
+                    changed = 1;
+                    strcpy(cur_passworda->password,newpassa);
+                    newFile();
+                    break;
+                }
+            }
+            if(changed == 1)
+            {
+                printf("\nDONE!\n\n");
+                printf("Returning to setting page...");
+                Sleep(3000);
+                system("cls");
+                acsSettingl();
             }
         }
     }
