@@ -140,6 +140,11 @@ void asettingEmail();
 void asettingPassword();
 void newStIn();
 void strStd();
+void editStudentpage();
+void editFields();
+void editPhones();
+void editEmail();
+void newStudentfile();
 int numCmp(char std_num[15]);
 
 void main()
@@ -2239,7 +2244,8 @@ void academicPage()
     }
     else if(academic_choice_num == 2)
     {
-        printf("2");
+        system("cls");
+        editStudentpage();
     }
     else if(academic_choice_num == 3)
     {
@@ -2724,9 +2730,9 @@ void newGradefile()
 void editCoursepage()
 {
     printf("------Edit Course------\n\n\n");
-    printf("1. Course name\n2. Credit number\n3. Course type\n\n");
+    printf("1. Course name\n2. Credit number\n3. Course type4. Exit\n\n");
 
-    int edit_course_choice = numberChoice(3);
+    int edit_course_choice = numberChoice(4);
     if(edit_course_choice == 1)
     {
         system("cls");
@@ -2741,6 +2747,11 @@ void editCoursepage()
     {
         system("cls");
         editCtype();
+    }
+    else if(edit_course_choice == 4)
+    {
+        system("cls");
+        departmentPage();
     }
 }
 void editCname()
@@ -3623,6 +3634,280 @@ void strStd()
         }
     }
     academicPage();
+}
+void editStudentpage()
+{
+    printf("------Edit Student Information------\n\n\n");
+    printf("1. Field of study\n2. Phone number\n3. Email\n4. Exit\n\n");
+
+    int edit_student_choice = numberChoice(4);
+    if(edit_student_choice == 1)
+    {
+        system("cls");
+        editFields();
+    }
+    else if(edit_student_choice == 2)
+    {
+        system("cls");
+        editPhones();
+    }
+    else if(edit_student_choice == 3)
+    {
+        system("cls");
+        editEmail();
+    }
+    else if(edit_student_choice == 4)
+    {
+        system("cls");
+        academicPage();
+    }
+}
+void editFields()
+{
+    struct StudentInfo *efield;
+    efield = malloc(sizeof(struct StudentInfo));
+    if(efield == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        efield = gl_sti;
+        char st_num[15];
+        char new_field[60];
+        for(;;)
+        {
+            int done = 0;
+            printf("Enter the student number : ");
+            scanf("%s", st_num);
+            if(checkIcode(st_num) == 1)
+            {
+                while(efield != NULL)
+                {
+                    if(strcmp(efield->student_number,st_num) == 0)
+                    {
+                        done = 1;
+                        printf("Current study field : %s", efield->study_field);
+                        break;
+                    }
+                    efield = efield->next;
+                }
+                if(done == 1)
+                {
+                    for(;;)
+                    {
+                        printf("\nEnter the student new study field : ");
+                        scanf("%s", new_field);
+                        if(checkInput(new_field) == 1)
+                        {
+                            strcpy(efield->study_field,new_field);
+                            newStudentfile();
+                            printf("\nDONE!\n");
+                            break;
+                        }
+                    }
+                }
+            }
+            if(done == 0)
+            {
+                printf("\nStudent not found!\n");
+            }
+            char exitd[10];
+            char againd[10];
+            for(;;)
+            {
+                printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
+                scanf("%s", exitd);
+                if(strcmp(exitd,"exit") == 0)
+                {
+                    system("cls");
+                    editStudentpage();
+                }
+                else if(strcmp(againd,"again"))
+                {
+                    system("cls");
+                    break;
+                }
+            }
+        }
+    }
+}
+void editPhones()
+{
+    struct StudentInfo *ephones;
+    ephones = malloc(sizeof(struct StudentInfo));
+    if(ephones == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        ephones = gl_sti;
+        char st_num[15];
+        char new_phonen[60];
+        for(;;)
+        {
+            int done = 0;
+            printf("Enter the student number : ");
+            scanf("%s", st_num);
+            if(checkIcode(st_num) == 1)
+            {
+                while(ephones != NULL)
+                {
+                    if(strcmp(ephones->student_number,st_num) == 0)
+                    {
+                        done = 1;
+                        printf("Current phone number : %s", ephones->phone_number);
+                        break;
+                    }
+                    ephones = ephones->next;
+                }
+                if(done == 1)
+                {
+                    for(;;)
+                    {
+                        printf("\nEnter the student new phone number : ");
+                        scanf("%s", new_phonen);
+                        if(checkPhone(new_phonen) == 1)
+                        {
+                            strcpy(ephones->phone_number,new_phonen);
+                            newStudentfile();
+                            printf("\nDONE!\n");
+                            break;
+                        }
+                    }
+                }
+            }
+            if(done == 0)
+            {
+                printf("\nStudent not found!\n");
+            }
+            char exitd[10];
+            char againd[10];
+            for(;;)
+            {
+                printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
+                scanf("%s", exitd);
+                if(strcmp(exitd,"exit") == 0)
+                {
+                    system("cls");
+                    editStudentpage();
+                }
+                else if(strcmp(againd,"again"))
+                {
+                    system("cls");
+                    break;
+                }
+            }
+        }
+    }
+}
+void editEmail()
+{
+    struct StudentInfo *eemail;
+    eemail = malloc(sizeof(struct StudentInfo));
+    if(eemail == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        eemail = gl_sti;
+        char st_num[15];
+        char new_email[60];
+        for(;;)
+        {
+            int done = 0;
+            printf("Enter the student number : ");
+            scanf("%s", st_num);
+            if(checkIcode(st_num) == 1)
+            {
+                while(eemail != NULL)
+                {
+                    if(strcmp(eemail->student_number,st_num) == 0)
+                    {
+                        done = 1;
+                        printf("Current email : %s", eemail->email);
+                        break;
+                    }
+                    eemail = eemail->next;
+                }
+                if(done == 1)
+                {
+                    for(;;)
+                    {
+                        printf("\nEnter the student new email : ");
+                        scanf("%s", new_email);
+                        if(checkEmail(new_email) == 1)
+                        {
+                            strcpy(eemail->email,new_email);
+                            newStudentfile();
+                            printf("\nDONE!\n");
+                            break;
+                        }
+                    }
+                }
+            }
+            if(done == 0)
+            {
+                printf("\nStudent not found!\n");
+            }
+            char exitd[10];
+            char againd[10];
+            for(;;)
+            {
+                printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
+                scanf("%s", exitd);
+                if(strcmp(exitd,"exit") == 0)
+                {
+                    system("cls");
+                    editStudentpage();
+                }
+                else if(strcmp(againd,"again"))
+                {
+                    system("cls");
+                    break;
+                }
+            }
+        }
+    }
+}
+void newStudentfile()
+{
+    FILE *newfstudent;
+    newfstudent = fopen("StudentInfo.txt", "w");
+    struct StudentInfo *temp_supdt;
+    if(newfstudent == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        temp_supdt = malloc(sizeof(struct StudentInfo));
+        if(temp_supdt == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        else
+        {
+            temp_supdt = gl_sti;
+            while(temp_supdt != NULL)
+            {
+                fprintf(newfstudent, "%s\n", temp_supdt->name);
+                fprintf(newfstudent, "%s\n", temp_supdt->family);
+                fprintf(newfstudent, "%s\n", temp_supdt->icode);
+                fprintf(newfstudent, "%s\n", temp_supdt->birth_date);
+                fprintf(newfstudent, "%s\n", temp_supdt->birth_city);
+                fprintf(newfstudent, "%s\n", temp_supdt->study_field);
+                fprintf(newfstudent, "%s\n", temp_supdt->gpa);
+                fprintf(newfstudent, "%s\n", temp_supdt->student_number);
+                fprintf(newfstudent, "%s\n", temp_supdt->phone_number);
+                fprintf(newfstudent, "%s\n", temp_supdt->email);
+                temp_supdt = temp_supdt->next;
+            }
+        }
+        fclose(newfstudent);
+    }
 }
 int numCmp(char std_num[15])
 {
