@@ -130,6 +130,14 @@ void editCnumber();
 void editCtype();
 void newCoursefile();
 void delCourse();
+void reportdl();
+void spe_student();
+void all_student();
+void all_course();
+void del_course();
+void acv_course();
+void st_grades();
+void co_grades();
 void depSettingl();
 void dsettingPhone();
 void dsettingEmail();
@@ -292,7 +300,7 @@ int numberChoice(int number)
         scanf("%s", input);
         getchar();
         int len_input = strlen(input);
-        if(len_input != 1)
+        if(len_input > 2)
         {
             printf("Invalid input!\n");
             printf("Please choose a number between the above list!\n");
@@ -1171,10 +1179,10 @@ void strDep()
     if(list == 1)
     {
         list++;
-        return DepHeadprint();
+        DepHeadprint();
     }
 
-    return adminPage();
+    adminPage();
 }
 void newDepHead()
 {
@@ -2130,7 +2138,8 @@ void departmentPage()
     }
     else if(department_choice_num == 6)
     {
-        printf("6");
+        system("cls");
+        reportdl();
     }
     else if(department_choice_num == 7)
     {
@@ -3085,6 +3094,448 @@ void delCourse()
         }
     }
 }
+void reportdl()
+{
+    printf("-------Report List-------\n\n\n");
+    printf("1. Found a student\n2. Students list\n3. Course list\n4. Deleted courses\n5. Active courses\n6. Student grades\n7. Course grades\n16. Exit\n\n");
+
+    int report_dep_choice = numberChoice(16);
+    if(report_dep_choice == 1)
+    {
+        system("cls");
+        spe_student();
+    }
+    else if(report_dep_choice == 2)
+    {
+        system("cls");
+        all_student();
+    }
+    else if(report_dep_choice == 3)
+    {
+        system("cls");
+        all_course();
+    }
+    else if(report_dep_choice == 4)
+    {
+        system("cls");
+        del_course();
+    }
+    else if(report_dep_choice == 5)
+    {
+        system("cls");
+        acv_course();
+    }
+    else if(report_dep_choice == 6)
+    {
+        system("cls");
+        st_grades();
+    }
+    else if(report_dep_choice == 7)
+    {
+        system("cls");
+        co_grades();
+    }
+    else if(report_dep_choice == 16)
+    {
+        system("cls");
+        departmentPage();
+    }
+}
+void spe_student()
+{
+    struct StudentInfo *printer;
+    printer = malloc(sizeof(struct StudentInfo));
+    if(printer == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        printer = gl_sti;
+        int founds = 0;
+        char printstudent[15];
+        for(;;)
+        {
+            printf("Enter the student number : ");
+            scanf("%s", printstudent);
+            if(checkIcode(printstudent) == 1)
+            {
+                while (printer != NULL)
+                {
+                    if(strcmp(printer->student_number,printstudent) == 0)
+                    {
+                        founds++;
+                        break;
+                    }
+                    printer = printer->next;
+                }
+                if(founds == 1)
+                {
+                    printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-5s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","GPA","Student number","Phone number","Email");
+                    printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-5s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->gpa,printer->student_number,printer->phone_number,printer->email);
+                    printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                }
+                else if(founds == 0)
+                {
+                    printf("\nStudent not found!\n");
+                }
+            }
+            char exitd[10];
+            char againd[10];
+            for(;;)
+            {
+                printf("\nFor return to report page type (exit) and for searching again type (again) : ");
+                scanf("%s", exitd);
+                if(strcmp(exitd,"exit") == 0)
+                {
+                    system("cls");
+                    reportdl();
+                }
+                else if(strcmp(againd,"again"))
+                {
+                    system("cls");
+                    break;
+                }
+            }
+        }
+    }
+}
+void all_student()
+{
+    struct StudentInfo *printer;
+    printer = malloc(sizeof(struct StudentInfo));
+    if(printer == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        int empty = 0;
+        printer = gl_sti;
+        printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-5s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","GPA","Student number","Phone number","Email");
+        printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        while(printer != NULL)
+        {
+            empty++;
+            printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-5s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->gpa,printer->student_number,printer->phone_number,printer->email);
+            printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            printer = printer->next;
+        }
+        if(empty == 0)
+        {
+            printf("---------------------------------------------------------------------------------EMPTY---------------------------------------------------------------------------------\n");
+        }
+        char exit[10];
+        for(;;)
+        {
+            printf("\nFor return to report page type (exit) : ");
+            scanf("%s", exit);
+            if(strcmp(exit,"exit") == 0)
+            {
+                system("cls");
+                return reportdl();
+            }
+            printf("Invalid input!\n");
+        }
+    }
+}
+void all_course()
+{
+    struct CourseList *printer;
+    printer = malloc(sizeof(struct CourseList));
+    if(printer == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        int empty = 0;
+        printer = gl_cl;
+        printf("---------------------------------------------------------------------------\n");
+        printf("| %-14s | %-8s | %-11s | %-13s | %-13s |\n","Course name","Credits","Course type","Course code","Status");
+        printf("---------------------------------------------------------------------------\n");
+        while(printer != NULL)
+        {
+            empty++;
+            printf("| %-14s | %-8s | %-11s | %-13d | %-13s |\n",printer->course_name,printer->credit_num,printer->course_type,printer->course_code,printer->status);
+            printf("---------------------------------------------------------------------------\n");
+            printer = printer->next;
+        }
+        if(empty == 0)
+        {
+            printf("-----------------------------------EMPTY-----------------------------------\n");
+        }
+        char exit[10];
+        for(;;)
+        {
+            printf("\nFor return to report page type (exit) : ");
+            scanf("%s", exit);
+            if(strcmp(exit,"exit") == 0)
+            {
+                system("cls");
+                return reportdl();
+            }
+            printf("Invalid input!\n");
+        }
+    }
+}
+void del_course()
+{
+    struct CourseList *printer;
+    printer = malloc(sizeof(struct CourseList));
+    if(printer == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        int empty = 0;
+        printer = gl_cl;
+        printf("---------------------------------------------------------------------------\n");
+        printf("| %-14s | %-8s | %-11s | %-13s | %-13s |\n","Course name","Credits","Course type","Course code","Status");
+        printf("---------------------------------------------------------------------------\n");
+        while(printer != NULL)
+        {
+            if(strcmp(printer->status,"Not-Active") == 0)
+            {
+                empty++;
+                printf("| %-14s | %-8s | %-11s | %-13d | %-13s |\n",printer->course_name,printer->credit_num,printer->course_type,printer->course_code,printer->status);
+                printf("---------------------------------------------------------------------------\n");
+            }
+            printer = printer->next;
+        }
+        if(empty == 0)
+        {
+            printf("-----------------------------------EMPTY-----------------------------------\n");
+        }
+        char exit[10];
+        for(;;)
+        {
+            printf("\nFor return to report page type (exit) : ");
+            scanf("%s", exit);
+            if(strcmp(exit,"exit") == 0)
+            {
+                system("cls");
+                return reportdl();
+            }
+            printf("Invalid input!\n");
+        }
+    }
+}
+void acv_course()
+{
+    struct CourseList *printer;
+    printer = malloc(sizeof(struct CourseList));
+    if(printer == NULL)
+    {
+        printf("Memory not allocated!");
+    }
+    else
+    {
+        int empty = 0;
+        printer = gl_cl;
+        printf("---------------------------------------------------------------------------\n");
+        printf("| %-14s | %-8s | %-11s | %-13s | %-13s |\n","Course name","Credits","Course type","Course code","Status");
+        printf("---------------------------------------------------------------------------\n");
+        while(printer != NULL)
+        {
+            if(strcmp(printer->status,"Active") == 0)
+            {
+                empty++;
+                printf("| %-14s | %-8s | %-11s | %-13d | %-13s |\n",printer->course_name,printer->credit_num,printer->course_type,printer->course_code,printer->status);
+                printf("---------------------------------------------------------------------------\n");
+            }
+            printer = printer->next;
+        }
+        if(empty == 0)
+        {
+            printf("-----------------------------------EMPTY-----------------------------------\n");
+        }
+        char exit[10];
+        for(;;)
+        {
+            printf("\nFor return to report page type (exit) : ");
+            scanf("%s", exit);
+            if(strcmp(exit,"exit") == 0)
+            {
+                system("cls");
+                return reportdl();
+            }
+            printf("Invalid input!\n");
+        }
+    }
+}
+void st_grades()
+{
+    struct StudentGrade *printer;
+    struct CourseList *finderc;
+    struct StudentInfo *finders;
+    char find_number[120];
+    char printstudent[15];
+    char namecourse[80];
+    int codecourse;
+    for(;;)
+    {
+        finders = gl_sti;
+        int founds = 0;
+        printf("Enter the student number : ");
+        scanf("%s", printstudent);
+        if(checkIcode(printstudent) == 1)
+        {
+            while (finders != NULL)
+            {
+                if(strcmp(finders->student_number,printstudent) == 0)
+                {
+                    strcpy(find_number,finders->name);
+                    strcat(find_number, " ");
+                    strcat(find_number,finders->family);
+                    founds++;
+                    break;
+                }
+                finders = finders->next;
+            }
+            if(founds == 1)
+            {
+                printf("\n-------->%s\n\n", find_number);
+                printf("------------------------------------------------\n");
+                printf("| %-14s | %-11s | %-13s |\n","Course name","Course code","Grade");
+                printf("------------------------------------------------\n");
+                printer = gl_sg;
+                while(printer != NULL)
+                {
+                    finderc = gl_cl;
+                    if(strcmp(printstudent,printer->student_number) == 0)
+                    {
+                        codecourse = printer->course_code;
+                        while(finderc != NULL)
+                        {
+                            if(finderc->course_code == codecourse)
+                            {
+                                strcpy(namecourse,finderc->course_name);
+                                break;
+                            }
+                            finderc = finderc->next;
+                        }
+                        printf("| %-14s | %-11d | %-13s |\n",namecourse,codecourse,printer->grade);
+                        printf("------------------------------------------------\n");
+                    }
+                    printer = printer->next;
+                }
+            }
+            else if(founds == 0)
+            {
+                printf("\nStudent not found!\n");
+            }
+        }
+        char exitd[10];
+        char againd[10];
+        for(;;)
+        {
+            printf("\nFor return to report page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
+            {
+                system("cls");
+                reportdl();
+            }
+            else if(strcmp(againd,"again"))
+            {
+                system("cls");
+                break;
+            }
+        }
+    }
+}
+void co_grades()
+{
+    struct StudentGrade *printer;
+    struct StudentInfo *finderc;
+    struct CourseList *finders;
+    char coursename[80];
+    char studentname[120];
+    char printstudent[15];
+    char namecourse[80];
+    char codecourse[8];
+    int codecoursen;
+    for(;;)
+    {
+        finders = gl_cl;
+        int founds = 0;
+        int found_n = 0;
+        printf("Enter the course number : ");
+        scanf("%s", codecourse);
+        sscanf(codecourse, "%d", &codecoursen);
+        while (finders != NULL)
+        {
+            if(finders->course_code == codecoursen)
+            {
+                strcpy(coursename,finders->course_name);
+                founds++;
+                break;
+            }
+            finders = finders->next;
+        }
+        if(founds == 1)
+        {
+            printf("\n-------->%s\n\n", coursename);
+            printf("-------------------------------------------------------\n");
+            printf("| %-25s | %-15s | %-5s |\n","Student name","Student number","Grade");
+            printf("-------------------------------------------------------\n");
+            printer = gl_sg;
+            while(printer != NULL)
+            {
+                finderc = gl_sti;
+                if(codecoursen == printer->course_code)
+                {
+                    found_n++;
+                    strcpy(printstudent,printer->student_number);
+                    while(finderc != NULL)
+                    {
+                        if(strcmp(printstudent,finderc->student_number) == 0)
+                        {
+                            strcpy(studentname,finderc->name);
+                            strcat(studentname, " ");
+                            strcat(studentname,finderc->family);
+                            break;
+                        }
+                        finderc = finderc->next;
+                    }
+                    printf("| %-25s | %-15s | %-5s |\n",studentname,printstudent,printer->grade);
+                    printf("-------------------------------------------------------\n");
+                }
+                printer = printer->next;
+            }
+        }
+        if(found_n == 0 && founds != 0)
+        {
+            printf("-------------------------EMPTY-------------------------\n");
+        }
+        else if(founds == 0)
+        {
+            printf("\nCourse not found!\n");
+        }
+        char exitd[10];
+        char againd[10];
+        for(;;)
+        {
+            printf("\nFor return to report page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
+            {
+                system("cls");
+                reportdl();
+            }
+            else if(strcmp(againd,"again"))
+            {
+                system("cls");
+                break;
+            }
+        }
+    }
+}
 void depSettingl()
 {
     printf("--------Setting--------\n----USER : %s\n\n\n", USER);
@@ -3856,7 +4307,7 @@ void editEmail()
             char againd[10];
             for(;;)
             {
-                printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
+                printf("\nFor return to Edit student info page type (exit) and for searching again type (again) : ");
                 scanf("%s", exitd);
                 if(strcmp(exitd,"exit") == 0)
                 {
