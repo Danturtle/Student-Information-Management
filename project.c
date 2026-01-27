@@ -42,7 +42,6 @@ struct StudentInfo{
     char birth_date[15];
     char birth_city[50];
     char study_field[60];
-    char gpa[10];
     char student_number[15];
     char phone_number[15];
     char email[50];
@@ -139,6 +138,7 @@ void acv_course();
 void st_grades();
 void co_grades();
 void srt_name();
+float cal_gpas(char stdnumber[15]);
 void depSettingl();
 void dsettingPhone();
 void dsettingEmail();
@@ -870,7 +870,6 @@ void rdSi()
                 fscanf(read, "%s", new_lr->birth_date);
                 fscanf(read, "%s", new_lr->birth_city);
                 fscanf(read, "%s", new_lr->study_field);
-                fscanf(read, "%s", new_lr->gpa);
                 fscanf(read, "%s", new_lr->student_number);
                 fscanf(read, "%s", new_lr->phone_number);
                 fscanf(read, "%s", new_lr->email);
@@ -899,7 +898,6 @@ void rdSi()
                             fscanf(read, "%s", new_lr->birth_date);
                             fscanf(read, "%s", new_lr->birth_city);
                             fscanf(read, "%s", new_lr->study_field);
-                            fscanf(read, "%s", new_lr->gpa);
                             fscanf(read, "%s", new_lr->student_number);
                             fscanf(read, "%s", new_lr->phone_number);
                             fscanf(read, "%s", new_lr->email);
@@ -3098,7 +3096,7 @@ void delCourse()
 void reportdl()
 {
     printf("-------Report List-------\n\n\n");
-    printf("1. Found a student\n2. Students list\n3. Course list\n4. Deleted courses\n5. Active courses\n6. Student grades\n7. Course grades\n8. Sorted student list\n16. Exit\n\n");
+    printf("1. Found a student\n2. Students list\n3. Course list\n4. Deleted courses\n5. Active courses\n6. Student grades\n7. Course grades\n8. Sorted student list\n9. Student GPA\n16. Exit\n\n");
 
     int report_dep_choice = numberChoice(16);
     if(report_dep_choice == 1)
@@ -3142,6 +3140,55 @@ void reportdl()
         srt_name();
         all_student();
     }
+    else if(report_dep_choice == 9)
+    {
+        system("cls");
+        struct StudentInfo *search;
+        search = gl_sti;
+        char search_stdnum[15];
+        float studentgpa;
+        for(;;)
+        {
+            printf("Enter the student number : ");
+            scanf("%s", search_stdnum);
+            if(checkIcode(search_stdnum) == 1)
+            {
+                if(numCmp(search_stdnum) == 0)
+                {
+                    studentgpa = cal_gpas(search_stdnum);
+                    if(studentgpa < 0.0)
+                    {
+                        printf("\n\nNo grades have been found for this student!\n\n");
+                    }
+                    else
+                    {
+                        printf("\n\n----->Student GPA : %.2f\n\n", studentgpa);
+                    }
+                }
+                else if(numCmp(search_stdnum) == 1)
+                {
+                    printf("\n\nStudent number not found!\n\n");
+                }
+            }
+            char exitd[10];
+            char againd[10];
+            for(;;)
+            {
+                printf("\nFor return to Report page type (exit) and for searching again type (again) : ");
+                scanf("%s", exitd);
+                if(strcmp(exitd,"exit") == 0)
+                {
+                    system("cls");
+                    editStudentpage();
+                }
+                else if(strcmp(againd,"again"))
+                {
+                    system("cls");
+                    break;
+                }
+            }
+        }
+    }
     else if(report_dep_choice == 16)
     {
         system("cls");
@@ -3179,9 +3226,9 @@ void spe_student()
                 if(founds == 1)
                 {
                     printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-5s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","GPA","Student number","Phone number","Email");
+                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
                     printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-5s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->gpa,printer->student_number,printer->phone_number,printer->email);
+                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-5s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->student_number,printer->phone_number,printer->email);
                     printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
                 }
                 else if(founds == 0)
@@ -3221,19 +3268,19 @@ void all_student()
     {
         int empty = 0;
         printer = gl_sti;
-        printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-        printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-5s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","GPA","Student number","Phone number","Email");
-        printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
+        printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
         while(printer != NULL)
         {
             empty++;
-            printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-5s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->gpa,printer->student_number,printer->phone_number,printer->email);
-            printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->student_number,printer->phone_number,printer->email);
+            printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
             printer = printer->next;
         }
         if(empty == 0)
         {
-            printf("---------------------------------------------------------------------------------EMPTY---------------------------------------------------------------------------------\n");
+            printf("-----------------------------------------------------------------------------EMPTY-----------------------------------------------------------------------------\n");
         }
         char exit[10];
         for(;;)
@@ -3591,6 +3638,34 @@ void srt_name()
         }
         t2 = t;
         t = gl_sti;
+    }
+}
+float cal_gpas(char stdnumber[15])
+{
+    struct StudentGrade *gpa_finder;
+    gpa_finder = gl_sg;
+    float gpa_change;
+    float sum = 0.0;
+    int counter = 0;
+    while(gpa_finder != NULL)
+    {
+        if(strcmp(stdnumber,gpa_finder->student_number) == 0)
+        {
+            counter++;
+            gpa_change = atof(gpa_finder->grade);
+            sum = sum + gpa_change;
+        }
+        gpa_finder = gpa_finder->next;
+    }
+    if(counter > 0)
+    {
+        float avg;
+        avg = sum/counter;
+        return avg;
+    }
+    else
+    {
+        return -1.0;
     }
 }
 void depSettingl()
@@ -4044,7 +4119,6 @@ void newStIn()
         fprintf(stdinfo, "%s\n", birth_dates);
         fprintf(stdinfo, "%s\n", birth_citys);
         fprintf(stdinfo, "%s\n", study_fields);
-        fprintf(stdinfo, "%s\n", "Null");
         fprintf(stdinfo, "%s\n", student_numbers);
         fprintf(stdinfo, "%s\n", phone_numbers);
         fprintf(stdinfo, "%s\n", emails);
@@ -4094,7 +4168,6 @@ void strStd()
             fscanf(stdinfo, "%s", new_l->birth_date);
             fscanf(stdinfo, "%s", new_l->birth_city);
             fscanf(stdinfo, "%s", new_l->study_field);
-            fscanf(stdinfo, "%s", new_l->gpa);
             fscanf(stdinfo, "%s", new_l->student_number);
             fscanf(stdinfo, "%s", new_l->phone_number);
             fscanf(stdinfo, "%s", new_l->email);
@@ -4123,7 +4196,6 @@ void strStd()
                         fscanf(stdinfo, "%s", new_l->birth_date);
                         fscanf(stdinfo, "%s", new_l->birth_city);
                         fscanf(stdinfo, "%s", new_l->study_field);
-                        fscanf(stdinfo, "%s", new_l->gpa);
                         fscanf(stdinfo, "%s", new_l->student_number);
                         fscanf(stdinfo, "%s", new_l->phone_number);
                         fscanf(stdinfo, "%s", new_l->email);
@@ -4407,7 +4479,6 @@ void newStudentfile()
                 fprintf(newfstudent, "%s\n", temp_supdt->birth_date);
                 fprintf(newfstudent, "%s\n", temp_supdt->birth_city);
                 fprintf(newfstudent, "%s\n", temp_supdt->study_field);
-                fprintf(newfstudent, "%s\n", temp_supdt->gpa);
                 fprintf(newfstudent, "%s\n", temp_supdt->student_number);
                 fprintf(newfstudent, "%s\n", temp_supdt->phone_number);
                 fprintf(newfstudent, "%s\n", temp_supdt->email);
