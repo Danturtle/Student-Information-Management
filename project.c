@@ -138,6 +138,7 @@ void del_course();
 void acv_course();
 void st_grades();
 void co_grades();
+void srt_name();
 void depSettingl();
 void dsettingPhone();
 void dsettingEmail();
@@ -3097,7 +3098,7 @@ void delCourse()
 void reportdl()
 {
     printf("-------Report List-------\n\n\n");
-    printf("1. Found a student\n2. Students list\n3. Course list\n4. Deleted courses\n5. Active courses\n6. Student grades\n7. Course grades\n16. Exit\n\n");
+    printf("1. Found a student\n2. Students list\n3. Course list\n4. Deleted courses\n5. Active courses\n6. Student grades\n7. Course grades\n8. Sorted student list\n16. Exit\n\n");
 
     int report_dep_choice = numberChoice(16);
     if(report_dep_choice == 1)
@@ -3134,6 +3135,12 @@ void reportdl()
     {
         system("cls");
         co_grades();
+    }
+    else if(report_dep_choice == 8)
+    {
+        system("cls");
+        srt_name();
+        all_student();
     }
     else if(report_dep_choice == 16)
     {
@@ -3534,6 +3541,56 @@ void co_grades()
                 break;
             }
         }
+    }
+}
+void srt_name()
+{
+    struct StudentInfo *t;
+    struct StudentInfo *t2;
+    struct StudentInfo *te;
+    struct StudentInfo *te2;
+
+    t = gl_sti;
+    t2 = gl_sti;
+
+    struct StudentInfo *counter;
+    counter = gl_sti;
+    int num = 0;
+    while(counter != NULL)
+    {
+        num++;
+        counter = counter->next;
+    }
+
+    for(int i = 0; i < num; i++)
+    {
+        while(t->next != NULL)
+        {
+            if(strcmp(t->name,t->next->name) > 0)
+            {
+                if(t == gl_sti)
+                {
+                    te = t->next->next;
+                    t->next->next = t;
+                    gl_sti = t->next;
+                    t->next = te;
+                    t = gl_sti;
+                }
+                else
+                {
+                    te = t->next->next;
+                    t->next->next = t2->next;
+                    te2 = t->next;
+                    t->next = te;
+                    t2->next = te2;
+                    t = t2->next;
+                }
+            }
+            t2 = t;
+            t = t->next;
+        }
+        t2 = t;
+        t = gl_sti;
     }
 }
 void depSettingl()
