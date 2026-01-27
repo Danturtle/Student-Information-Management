@@ -139,6 +139,7 @@ void st_grades();
 void co_grades();
 void srt_name();
 float cal_gpas(char stdnumber[15]);
+float cal_gpac(int coursecode);
 void depSettingl();
 void dsettingPhone();
 void dsettingEmail();
@@ -3096,7 +3097,7 @@ void delCourse()
 void reportdl()
 {
     printf("-------Report List-------\n\n\n");
-    printf("1. Found a student\n2. Students list\n3. Course list\n4. Deleted courses\n5. Active courses\n6. Student grades\n7. Course grades\n8. Sorted student list\n9. Student GPA\n16. Exit\n\n");
+    printf("1. Found a student\n2. Students list\n3. Course list\n4. Deleted courses\n5. Active courses\n6. Student grades\n7. Course grades\n8. Sorted student list\n9. Student GPA\n10. Course GPA16. Exit\n\n");
 
     int report_dep_choice = numberChoice(16);
     if(report_dep_choice == 1)
@@ -3143,8 +3144,6 @@ void reportdl()
     else if(report_dep_choice == 9)
     {
         system("cls");
-        struct StudentInfo *search;
-        search = gl_sti;
         char search_stdnum[15];
         float studentgpa;
         for(;;)
@@ -3169,6 +3168,63 @@ void reportdl()
                 {
                     printf("\n\nStudent number not found!\n\n");
                 }
+            }
+            char exitd[10];
+            char againd[10];
+            for(;;)
+            {
+                printf("\nFor return to Report page type (exit) and for searching again type (again) : ");
+                scanf("%s", exitd);
+                if(strcmp(exitd,"exit") == 0)
+                {
+                    system("cls");
+                    editStudentpage();
+                }
+                else if(strcmp(againd,"again"))
+                {
+                    system("cls");
+                    break;
+                }
+            }
+        }
+    }
+    else if(report_dep_choice == 10)
+    {
+        system("cls");
+        struct CourseList *searchc;
+        char coursen[10];
+        int course_n;
+        float coursegpa;
+        for(;;)
+        {
+            searchc = gl_cl;
+            int found = 0;
+            printf("Enter the course code : ");
+            scanf("%s", coursen);
+            sscanf(coursen, "%d", &course_n);
+            while(searchc != NULL)
+            {
+                if(searchc->course_code == course_n)
+                {
+                    found++;
+                }
+                searchc = searchc->next;
+            }
+            if(found == 1)
+            {
+                coursegpa = cal_gpac(course_n);
+                if(coursegpa < 0.0)
+                {
+                    printf("\n\nNo grades have been found for this course!\n\n");
+                }
+                else
+                {
+                    printf("\n\n----->Course GPA : %.2f\n\n", coursegpa);
+                }
+            }
+            else if(found == 0)
+            {
+                printf("\n\nCourse not found!\n\n");
             }
             char exitd[10];
             char againd[10];
@@ -3650,6 +3706,34 @@ float cal_gpas(char stdnumber[15])
     while(gpa_finder != NULL)
     {
         if(strcmp(stdnumber,gpa_finder->student_number) == 0)
+        {
+            counter++;
+            gpa_change = atof(gpa_finder->grade);
+            sum = sum + gpa_change;
+        }
+        gpa_finder = gpa_finder->next;
+    }
+    if(counter > 0)
+    {
+        float avg;
+        avg = sum/counter;
+        return avg;
+    }
+    else
+    {
+        return -1.0;
+    }
+}
+float cal_gpac(int coursecode)
+{
+    struct StudentGrade *gpa_finder;
+    gpa_finder = gl_sg;
+    float gpa_change;
+    float sum = 0.0;
+    int counter = 0;
+    while(gpa_finder != NULL)
+    {
+        if(coursecode == gpa_finder->course_code)
         {
             counter++;
             gpa_change = atof(gpa_finder->grade);
