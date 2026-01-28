@@ -78,6 +78,7 @@ int listac = 0;
 int exitt = 0;
 char USER[60];
 int ccode = 1000;
+int show_gpa = 0;
 
 void startMenu();
 void adminLogin();
@@ -140,6 +141,7 @@ void co_grades();
 void srt_name();
 float cal_gpas(char stdnumber[15]);
 float cal_gpac(int coursecode);
+void srt_gpa();
 void depSettingl();
 void dsettingPhone();
 void dsettingEmail();
@@ -3097,7 +3099,7 @@ void delCourse()
 void reportdl()
 {
     printf("-------Report List-------\n\n\n");
-    printf("1. Found a student\n2. Students list\n3. Course list\n4. Deleted courses\n5. Active courses\n6. Student grades\n7. Course grades\n8. Sorted student list\n9. Student GPA\n10. Course GPA16. Exit\n\n");
+    printf("1. Found a student\n2. Students list\n3. Course list\n4. Deleted courses\n5. Active courses\n6. Student grades\n7. Course grades\n8. Sorted student list by their names\n9. Student GPA\n10. Course GPA\n11. Sorted student list by their gpa\n16. Exit\n\n");
 
     int report_dep_choice = numberChoice(16);
     if(report_dep_choice == 1)
@@ -3245,6 +3247,13 @@ void reportdl()
             }
         }
     }
+    else if(report_dep_choice == 11)
+    {
+        system("cls");
+        show_gpa = 1;
+        srt_gpa();
+        all_student();
+    }
     else if(report_dep_choice == 16)
     {
         system("cls");
@@ -3324,15 +3333,35 @@ void all_student()
     {
         int empty = 0;
         printer = gl_sti;
-        printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-        printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
-        printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-        while(printer != NULL)
+        if(show_gpa == 0)
         {
-            empty++;
-            printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->student_number,printer->phone_number,printer->email);
             printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-            printer = printer->next;
+            printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
+            printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            while(printer != NULL)
+            {
+                empty++;
+                printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->student_number,printer->phone_number,printer->email);
+                printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                printer = printer->next;
+            }
+        }
+        else if(show_gpa == 1)
+        {
+            printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-5s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","GPA","Student number","Phone number","Email");
+            printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            while(printer != NULL)
+            {
+                if(cal_gpas(printer->student_number) >= 0)
+                {
+                    empty++;
+                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %.2f | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,cal_gpas(printer->student_number),printer->student_number,printer->phone_number,printer->email);
+                    printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                }
+                printer = printer->next;
+            }
+            show_gpa = 0;
         }
         if(empty == 0)
         {
@@ -3750,6 +3779,56 @@ float cal_gpac(int coursecode)
     else
     {
         return -1.0;
+    }
+}
+void srt_gpa()
+{
+    struct StudentInfo *t;
+    struct StudentInfo *t2;
+    struct StudentInfo *te;
+    struct StudentInfo *te2;
+
+    t = gl_sti;
+    t2 = gl_sti;
+
+    struct StudentInfo *counter;
+    counter = gl_sti;
+    int num = 0;
+    while(counter != NULL)
+    {
+        num++;
+        counter = counter->next;
+    }
+
+    for(int i = 0; i < num; i++)
+    {
+        while(t->next != NULL)
+        {
+            if(cal_gpas(t->student_number) < cal_gpas(t->next->student_number))
+            {
+                if(t == gl_sti)
+                {
+                    te = t->next->next;
+                    t->next->next = t;
+                    gl_sti = t->next;
+                    t->next = te;
+                    t = gl_sti;
+                }
+                else
+                {
+                    te = t->next->next;
+                    t->next->next = t2->next;
+                    te2 = t->next;
+                    t->next = te;
+                    t2->next = te2;
+                    t = t2->next;
+                }
+            }
+            t2 = t;
+            t = t->next;
+        }
+        t2 = t;
+        t = gl_sti;
     }
 }
 void depSettingl()
