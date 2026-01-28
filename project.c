@@ -145,6 +145,8 @@ void srt_gpa();
 int passcourse(char num_student[15],int codecourse);
 void studentpass();
 void studentnotpass();
+void qualified();
+void qualifiedc();
 void depSettingl();
 void dsettingPhone();
 void dsettingEmail();
@@ -3102,7 +3104,7 @@ void delCourse()
 void reportdl()
 {
     printf("-------Report List-------\n\n\n");
-    printf("1. Found a student\n2. Students list\n3. Course list\n4. Deleted courses\n5. Active courses\n6. Student grades\n7. Course grades\n8. Sorted student list by their names\n9. Student GPA\n10. Course GPA\n11. Sorted student list by their gpa\n12. Student list who passed a specific course\n13. Student list who failed a specific course\n16. Exit\n\n");
+    printf("1. Found a student\n2. Students list\n3. Course list\n4. Deleted courses\n5. Active courses\n6. Student grades\n7. Course grades\n8. Sorted student list by their names\n9. Student GPA\n10. Course GPA\n11. Sorted student list by their gpa\n12. Student list who passed a specific course\n13. Student list who failed a specific course\n14. Unqualified students\n15. Unqualified students who have taken a specific course\n16. Exit\n\n");
 
     int report_dep_choice = numberChoice(16);
     if(report_dep_choice == 1)
@@ -3267,6 +3269,16 @@ void reportdl()
         system("cls");
         studentnotpass();
     }
+    else if(report_dep_choice == 14)
+    {
+        system("cls");
+        qualified();
+    }
+    else if(report_dep_choice == 15)
+    {
+        system("cls");
+        qualifiedc();
+    }
     else if(report_dep_choice == 16)
     {
         system("cls");
@@ -3369,7 +3381,7 @@ void all_student()
                 if(cal_gpas(printer->student_number) >= 0)
                 {
                     empty++;
-                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %.2f | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,cal_gpas(printer->student_number),printer->student_number,printer->phone_number,printer->email);
+                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %5.2f | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,cal_gpas(printer->student_number),printer->student_number,printer->phone_number,printer->email);
                     printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
                 }
                 printer = printer->next;
@@ -3848,6 +3860,7 @@ int passcourse(char num_student[15], int codecourse)
 {
     struct StudentGrade *passce;
     passce = gl_sg;
+    int codep = 0;
     float gradecourse;
     while(passce != NULL)
     {
@@ -3855,6 +3868,7 @@ int passcourse(char num_student[15], int codecourse)
         {
             if(codecourse == passce->course_code)
             {
+                codep++;
                 sscanf(passce->grade, "%f", &gradecourse);
                 if(gradecourse >= 10.00)
                 {
@@ -3868,19 +3882,26 @@ int passcourse(char num_student[15], int codecourse)
         }
         passce = passce->next;
     }
+    if(codep == 0)
+    {
+        return 2;
+    }
 }
 void studentpass()
 {
-    struct StudentGrade *printer;
+    struct CourseList *printer;
     struct StudentInfo *finders;
+    struct StudentGrade *stdnum;
     int coursecn;
     char coursec[8];
     for(;;)
     {
-        printer = gl_sg;
+        printer = gl_cl;
         finders = gl_sti;
+        stdnum = gl_sg;
         int codefound = 0;
         int checkp = 0;
+        int passchk;
         char find_name[120];
         printf("Enter the course code : ");
         scanf("%s", coursec);
@@ -3891,22 +3912,26 @@ void studentpass()
             if(coursecn == printer->course_code)
             {
                 codefound++;
-                int passchk = passcourse(printer->student_number,coursecn);
-                if(passchk == 1)
+                while(stdnum != NULL)
                 {
-                    checkp++;
-                    while(finders != NULL)
+                    passchk = passcourse(stdnum->student_number,coursecn);
+                    if(passchk == 1)
                     {
-                        if(strcmp(printer->student_number,finders->student_number) == 0)
+                        checkp++;
+                        while(finders != NULL)
                         {
-                            strcpy(find_name,finders->name);
-                            strcat(find_name, " ");
-                            strcat(find_name,finders->family);
-                            printf("Student name : %s\n", find_name);
-                            break;
+                            if(strcmp(stdnum->student_number,finders->student_number) == 0)
+                            {
+                                strcpy(find_name,finders->name);
+                                strcat(find_name, " ");
+                                strcat(find_name,finders->family);
+                                printf("Student name : %s\n", find_name);
+                                break;
+                            }
+                            finders = finders->next;
                         }
-                        finders = finders->next;
                     }
+                    stdnum = stdnum->next;
                 }
             }
             printer = printer->next;
@@ -3914,6 +3939,10 @@ void studentpass()
         if(codefound == 0)
         {
             printf("\nCourse not found!\n\n");
+        }
+        else if(passchk == 2)
+        {
+            printf("\n----No grade has registered for this course----\n\n");
         }
         else if(checkp == 0)
         {
@@ -3940,16 +3969,19 @@ void studentpass()
 }
 void studentnotpass()
 {
-    struct StudentGrade *printer;
+    struct CourseList *printer;
     struct StudentInfo *finders;
+    struct StudentGrade *stdnum;
     int coursecn;
     char coursec[8];
     for(;;)
     {
-        printer = gl_sg;
+        printer = gl_cl;
         finders = gl_sti;
+        stdnum = gl_sg;
         int codefound = 0;
         int checkp = 0;
+        int passchk;
         char find_name[120];
         printf("Enter the course code : ");
         scanf("%s", coursec);
@@ -3960,22 +3992,26 @@ void studentnotpass()
             if(coursecn == printer->course_code)
             {
                 codefound++;
-                int passchk = passcourse(printer->student_number,coursecn);
-                if(passchk == 0)
+                while(stdnum != NULL)
                 {
-                    checkp++;
-                    while(finders != NULL)
+                    passchk = passcourse(stdnum->student_number,coursecn);
+                    if(passchk == 0)
                     {
-                        if(strcmp(printer->student_number,finders->student_number) == 0)
+                        checkp++;
+                        while(finders != NULL)
                         {
-                            strcpy(find_name,finders->name);
-                            strcat(find_name, " ");
-                            strcat(find_name,finders->family);
-                            printf("Student name : %s\n", find_name);
-                            break;
+                            if(strcmp(stdnum->student_number,finders->student_number) == 0)
+                            {
+                                strcpy(find_name,finders->name);
+                                strcat(find_name, " ");
+                                strcat(find_name,finders->family);
+                                printf("Student name : %s\n", find_name);
+                                break;
+                            }
+                            finders = finders->next;
                         }
-                        finders = finders->next;
                     }
+                    stdnum = stdnum->next;
                 }
             }
             printer = printer->next;
@@ -3984,9 +4020,135 @@ void studentnotpass()
         {
             printf("\nCourse not found!\n\n");
         }
+        else if(passchk == 2)
+        {
+            printf("\n----No grade has registered for this course----\n\n");
+        }
         else if(checkp == 0)
         {
             printf("\n----No one has failed this course----\n\n");
+        }
+        char exitd[10];
+        char againd[10];
+        for(;;)
+        {
+            printf("\nFor return to report page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
+            {
+                system("cls");
+                reportdl();
+            }
+            else if(strcmp(againd,"again"))
+            {
+                system("cls");
+                break;
+            }
+        }
+    }
+}
+void qualified()
+{
+    printf("------Unqualified Students------\n\n");
+    struct StudentInfo *qualify;
+    qualify = gl_sti;
+    float q_gpa;
+    char q_name[120];
+    int qnum = 0;
+    while(qualify != NULL)
+    {
+        q_gpa = cal_gpas(qualify->student_number);
+        if(q_gpa < 12 && q_gpa != -1)
+        {
+            qnum++;
+            strcpy(q_name,qualify->name);
+            strcat(q_name, " ");
+            strcat(q_name,qualify->family);
+            printf("Student name : %s\nGPA : %.2f\n\n", q_name, q_gpa);
+        }
+        qualify = qualify->next;
+    }
+    if(qnum == 0)
+    {
+        printf("----EMPTY LIST----\n\n");
+    }
+    char exit[10];
+    for(;;)
+    {
+        printf("\nFor return to report page type (exit) : ");
+        scanf("%s", exit);
+        if(strcmp(exit,"exit") == 0)
+        {
+            system("cls");
+            return adminPage();
+        }
+        printf("Invalid input!\n");
+    }
+}
+void qualifiedc()
+{
+    struct CourseList *codec;
+    struct StudentInfo *sname;
+    struct StudentGrade *snum;
+    int coursecn;
+    char coursec[8];
+    for(;;)
+    {
+        codec = gl_cl;
+        sname = gl_sti;
+        snum = gl_sg;
+        int codech = 0;
+        int stch = 0;
+        int avgch = 0;
+        float stdavg;
+        printf("Enter the course code : ");
+        scanf("%s", coursec);
+        sscanf(coursec, "%d", &coursecn);
+        printf("\n\n----Student list----\n\n");
+        while(codec != NULL)
+        {
+            if(coursecn == codec->course_code)
+            {
+                codech++;
+                while(snum != NULL)
+                {
+                    if(coursecn == snum->course_code)
+                    {
+                        stch++;
+                        stdavg = cal_gpas(snum->student_number);
+                        if(stdavg < 12)
+                        {
+                            avgch++;
+                            printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                            printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s |  %-4s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","GPA","Student number","Phone number","Email");
+                            printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                            while(sname != NULL)
+                            {
+                                if(strcmp(snum->student_number,sname->student_number) == 0)
+                                {
+                                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %5.2f | %-14s | %-12s | %-25s |\n",sname->name,sname->family,sname->icode,sname->birth_date,sname->birth_city,sname->study_field,cal_gpas(sname->student_number),sname->student_number,sname->phone_number,sname->email);
+                                    printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                                }
+                                sname = sname->next;
+                            }
+                        }
+                    }
+                    snum = snum->next;
+                }
+            }
+            codec = codec->next;
+        }
+        if(codech == 0)
+        {
+            printf("\nCourse not found!\n\n");
+        }
+        else if(stch == 0)
+        {
+            printf("\n----No one has taken this course!----\n\n");
+        }
+        else if(avgch == 0)
+        {
+            printf("\n----No one has failed----\n\n");
         }
         char exitd[10];
         char againd[10];
