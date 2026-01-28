@@ -142,6 +142,9 @@ void srt_name();
 float cal_gpas(char stdnumber[15]);
 float cal_gpac(int coursecode);
 void srt_gpa();
+int passcourse(char num_student[15],int codecourse);
+void studentpass();
+void studentnotpass();
 void depSettingl();
 void dsettingPhone();
 void dsettingEmail();
@@ -3099,7 +3102,7 @@ void delCourse()
 void reportdl()
 {
     printf("-------Report List-------\n\n\n");
-    printf("1. Found a student\n2. Students list\n3. Course list\n4. Deleted courses\n5. Active courses\n6. Student grades\n7. Course grades\n8. Sorted student list by their names\n9. Student GPA\n10. Course GPA\n11. Sorted student list by their gpa\n16. Exit\n\n");
+    printf("1. Found a student\n2. Students list\n3. Course list\n4. Deleted courses\n5. Active courses\n6. Student grades\n7. Course grades\n8. Sorted student list by their names\n9. Student GPA\n10. Course GPA\n11. Sorted student list by their gpa\n12. Student list who passed a specific course\n13. Student list who failed a specific course\n16. Exit\n\n");
 
     int report_dep_choice = numberChoice(16);
     if(report_dep_choice == 1)
@@ -3253,6 +3256,16 @@ void reportdl()
         show_gpa = 1;
         srt_gpa();
         all_student();
+    }
+    else if(report_dep_choice == 12)
+    {
+        system("cls");
+        studentpass();
+    }
+    else if(report_dep_choice == 13)
+    {
+        system("cls");
+        studentnotpass();
     }
     else if(report_dep_choice == 16)
     {
@@ -3829,6 +3842,169 @@ void srt_gpa()
         }
         t2 = t;
         t = gl_sti;
+    }
+}
+int passcourse(char num_student[15], int codecourse)
+{
+    struct StudentGrade *passce;
+    passce = gl_sg;
+    float gradecourse;
+    while(passce != NULL)
+    {
+        if(strcmp(passce->student_number,num_student) == 0)
+        {
+            if(codecourse == passce->course_code)
+            {
+                sscanf(passce->grade, "%f", &gradecourse);
+                if(gradecourse >= 10.00)
+                {
+                    return 1;
+                }
+                else if(gradecourse < 10.00)
+                {
+                    return 0;
+                }
+            }
+        }
+        passce = passce->next;
+    }
+}
+void studentpass()
+{
+    struct StudentGrade *printer;
+    struct StudentInfo *finders;
+    int coursecn;
+    char coursec[8];
+    for(;;)
+    {
+        printer = gl_sg;
+        finders = gl_sti;
+        int codefound = 0;
+        int checkp = 0;
+        char find_name[120];
+        printf("Enter the course code : ");
+        scanf("%s", coursec);
+        sscanf(coursec, "%d", &coursecn);
+        printf("\n\n----List of students who passed this course----\n\n");
+        while(printer != NULL)
+        {
+            if(coursecn == printer->course_code)
+            {
+                codefound++;
+                int passchk = passcourse(printer->student_number,coursecn);
+                if(passchk == 1)
+                {
+                    checkp++;
+                    while(finders != NULL)
+                    {
+                        if(strcmp(printer->student_number,finders->student_number) == 0)
+                        {
+                            strcpy(find_name,finders->name);
+                            strcat(find_name, " ");
+                            strcat(find_name,finders->family);
+                            printf("Student name : %s\n", find_name);
+                            break;
+                        }
+                        finders = finders->next;
+                    }
+                }
+            }
+            printer = printer->next;
+        }
+        if(codefound == 0)
+        {
+            printf("\nCourse not found!\n\n");
+        }
+        else if(checkp == 0)
+        {
+            printf("\n----No one has passed this course----\n\n");
+        }
+        char exitd[10];
+        char againd[10];
+        for(;;)
+        {
+            printf("\nFor return to report page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
+            {
+                system("cls");
+                reportdl();
+            }
+            else if(strcmp(againd,"again"))
+            {
+                system("cls");
+                break;
+            }
+        }
+    }
+}
+void studentnotpass()
+{
+    struct StudentGrade *printer;
+    struct StudentInfo *finders;
+    int coursecn;
+    char coursec[8];
+    for(;;)
+    {
+        printer = gl_sg;
+        finders = gl_sti;
+        int codefound = 0;
+        int checkp = 0;
+        char find_name[120];
+        printf("Enter the course code : ");
+        scanf("%s", coursec);
+        sscanf(coursec, "%d", &coursecn);
+        printf("\n\n----List of students who failed this course----\n\n");
+        while(printer != NULL)
+        {
+            if(coursecn == printer->course_code)
+            {
+                codefound++;
+                int passchk = passcourse(printer->student_number,coursecn);
+                if(passchk == 0)
+                {
+                    checkp++;
+                    while(finders != NULL)
+                    {
+                        if(strcmp(printer->student_number,finders->student_number) == 0)
+                        {
+                            strcpy(find_name,finders->name);
+                            strcat(find_name, " ");
+                            strcat(find_name,finders->family);
+                            printf("Student name : %s\n", find_name);
+                            break;
+                        }
+                        finders = finders->next;
+                    }
+                }
+            }
+            printer = printer->next;
+        }
+        if(codefound == 0)
+        {
+            printf("\nCourse not found!\n\n");
+        }
+        else if(checkp == 0)
+        {
+            printf("\n----No one has failed this course----\n\n");
+        }
+        char exitd[10];
+        char againd[10];
+        for(;;)
+        {
+            printf("\nFor return to report page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
+            {
+                system("cls");
+                reportdl();
+            }
+            else if(strcmp(againd,"again"))
+            {
+                system("cls");
+                break;
+            }
+        }
     }
 }
 void depSettingl()
