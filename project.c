@@ -79,6 +79,7 @@ int exitt = 0;
 char USER[60];
 int ccode = 1000;
 int show_gpa = 0;
+int replist = 0;
 
 void startMenu();
 void adminLogin();
@@ -155,6 +156,8 @@ void acsSettingl();
 void asettingPhone();
 void asettingEmail();
 void asettingPassword();
+void reportal();
+void spe_course();
 void newStIn();
 void strStd();
 void editStudentpage();
@@ -2270,7 +2273,8 @@ void academicPage()
     }
     else if(academic_choice_num == 4)
     {
-        printf("4");
+        system("cls");
+        reportal();
     }
     else if(academic_choice_num == 5)
     {
@@ -3315,11 +3319,11 @@ void spe_student()
                 }
                 if(founds == 1)
                 {
-                    printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                    printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
                     printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
-                    printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-5s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->student_number,printer->phone_number,printer->email);
-                    printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                    printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->student_number,printer->phone_number,printer->email);
+                    printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
                 }
                 else if(founds == 0)
                 {
@@ -3334,8 +3338,17 @@ void spe_student()
                 scanf("%s", exitd);
                 if(strcmp(exitd,"exit") == 0)
                 {
-                    system("cls");
-                    reportdl();
+                    if(replist == 1)
+                    {
+                        replist = 0;
+                        system("cls");
+                        reportal();
+                    }
+                    else if(replist == 0)
+                    {
+                        system("cls");
+                        reportdl();
+                    }
                 }
                 else if(strcmp(againd,"again"))
                 {
@@ -3349,61 +3362,53 @@ void spe_student()
 void all_student()
 {
     struct StudentInfo *printer;
-    printer = malloc(sizeof(struct StudentInfo));
-    if(printer == NULL)
+    int empty = 0;
+    printer = gl_sti;
+    if(show_gpa == 0)
     {
-        printf("Memory not allocated!");
-    }
-    else
-    {
-        int empty = 0;
-        printer = gl_sti;
-        if(show_gpa == 0)
+        printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
+        printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        while(printer != NULL)
         {
+            empty++;
+            printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->student_number,printer->phone_number,printer->email);
             printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-            printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
-            printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-            while(printer != NULL)
+            printer = printer->next;
+        }
+    }
+    else if(show_gpa == 1)
+    {
+        printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-5s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","GPA","Student number","Phone number","Email");
+        printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        while(printer != NULL)
+        {
+            if(cal_gpas(printer->student_number) >= 0)
             {
                 empty++;
-                printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->student_number,printer->phone_number,printer->email);
-                printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-                printer = printer->next;
+                printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %5.2f | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,cal_gpas(printer->student_number),printer->student_number,printer->phone_number,printer->email);
+                printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
             }
+            printer = printer->next;
         }
-        else if(show_gpa == 1)
+        show_gpa = 0;
+    }
+    if(empty == 0)
+    {
+        printf("-----------------------------------------------------------------------------EMPTY-----------------------------------------------------------------------------\n");
+    }
+    char exit[10];
+    for(;;)
+    {
+        printf("\nFor return to report page type (exit) : ");
+        scanf("%s", exit);
+        if(strcmp(exit,"exit") == 0)
         {
-            printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-            printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-5s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","GPA","Student number","Phone number","Email");
-            printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-            while(printer != NULL)
-            {
-                if(cal_gpas(printer->student_number) >= 0)
-                {
-                    empty++;
-                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %5.2f | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,cal_gpas(printer->student_number),printer->student_number,printer->phone_number,printer->email);
-                    printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-                }
-                printer = printer->next;
-            }
-            show_gpa = 0;
+            system("cls");
+            return reportdl();
         }
-        if(empty == 0)
-        {
-            printf("-----------------------------------------------------------------------------EMPTY-----------------------------------------------------------------------------\n");
-        }
-        char exit[10];
-        for(;;)
-        {
-            printf("\nFor return to report page type (exit) : ");
-            scanf("%s", exit);
-            if(strcmp(exit,"exit") == 0)
-            {
-                system("cls");
-                return reportdl();
-            }
-            printf("Invalid input!\n");
-        }
+        printf("Invalid input!\n");
     }
 }
 void all_course()
@@ -4503,6 +4508,110 @@ void asettingPassword()
                 Sleep(3000);
                 system("cls");
                 acsSettingl();
+            }
+        }
+    }
+}
+void reportal()
+{
+    printf("-------Report List-------\n\n\n");
+    printf("1. Found a student\n2. Students by birth period\n3. Students in a specific course\n4. Students born in a specific city\n5. Exit\n\n");
+
+    int report_acs_choice = numberChoice(5);
+    if(report_acs_choice == 1)
+    {
+        replist = 1;
+        system("cls");
+        spe_student();
+    }
+    else if(report_acs_choice == 2)
+    {
+        printf("2");
+    }
+    else if(report_acs_choice == 3)
+    {
+        system("cls");
+        spe_course();
+    }
+    else if(report_acs_choice == 4)
+    {
+        printf("4");
+    }
+    else if(report_acs_choice == 5)
+    {
+        system("cls");
+        academicPage();
+    }
+}
+void spe_course()
+{
+    struct CourseList *searchc;
+    struct StudentGrade *searchs;
+    struct StudentInfo *printer;
+    char codece[8];
+    int codecen;
+    for(;;)
+    {
+        int foundc = 0;
+        int empty = 0;
+        int founds = 0;
+        searchc = gl_cl;
+        printf("Enter the course number : ");
+        scanf("%s", codece);
+        sscanf(codece, "%d", &codecen);
+        while(searchc != NULL)
+        {
+            if(searchc->course_code == codecen)
+            {
+                searchs = gl_sg;
+                foundc++;
+                while(searchs != NULL)
+                {
+                    if(searchs->course_code == codecen)
+                    {
+                        printer = gl_sti;
+                        founds++;
+                        printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                        printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
+                        printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                        while(printer != NULL)
+                        {
+                            if(strcmp(searchs->student_number,printer->student_number) == 0)
+                            {
+                                printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->student_number,printer->phone_number,printer->email);
+                                printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                            }
+                            printer = printer->next;
+                        }
+                    }
+                    searchs = searchs->next;
+                }
+            }
+            searchc = searchc->next;
+        }
+        if(foundc == 0)
+        {
+            printf("\nCourse not found!\n\n");
+        }
+        else if(founds == 0)
+        {
+            printf("-----------------------------------------------------------------------------EMPTY-----------------------------------------------------------------------------\n");
+        }
+        char exitd[10];
+        char againd[10];
+        for(;;)
+        {
+            printf("\nFor return to report page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
+            {
+                system("cls");
+                reportal();
+            }
+            else if(strcmp(againd,"again"))
+            {
+                system("cls");
+                break;
             }
         }
     }
