@@ -158,6 +158,9 @@ void asettingEmail();
 void asettingPassword();
 void reportal();
 void spe_course();
+void spe_city();
+int change_date(char dates[15]);
+void spe_date();
 void newStIn();
 void strStd();
 void editStudentpage();
@@ -4526,7 +4529,8 @@ void reportal()
     }
     else if(report_acs_choice == 2)
     {
-        printf("2");
+        system("cls");
+        spe_date();
     }
     else if(report_acs_choice == 3)
     {
@@ -4535,7 +4539,8 @@ void reportal()
     }
     else if(report_acs_choice == 4)
     {
-        printf("4");
+        system("cls");
+        spe_city();
     }
     else if(report_acs_choice == 5)
     {
@@ -4565,15 +4570,15 @@ void spe_course()
             {
                 searchs = gl_sg;
                 foundc++;
+                printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
+                printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
                 while(searchs != NULL)
                 {
                     if(searchs->course_code == codecen)
                     {
                         printer = gl_sti;
                         founds++;
-                        printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-                        printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
-                        printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
                         while(printer != NULL)
                         {
                             if(strcmp(searchs->student_number,printer->student_number) == 0)
@@ -4598,7 +4603,6 @@ void spe_course()
             printf("-----------------------------------------------------------------------------EMPTY-----------------------------------------------------------------------------\n");
         }
         char exitd[10];
-        char againd[10];
         for(;;)
         {
             printf("\nFor return to report page type (exit) and for searching again type (again) : ");
@@ -4608,10 +4612,152 @@ void spe_course()
                 system("cls");
                 reportal();
             }
-            else if(strcmp(againd,"again"))
+            else if(strcmp(exitd,"again") == 0)
             {
                 system("cls");
                 break;
+            }
+            else
+            {
+                printf("Invalid input!\n");
+            }
+        }
+    }
+}
+void spe_city()
+{
+    struct StudentInfo *searchcity;
+    char citys[50];
+    int foundcity = 0;
+    for(;;)
+    {
+        printf("Enter the city name : ");
+        scanf("%s", citys);
+        if(checkInput(citys) == 1)
+        {
+            strlwr(citys);
+            citys[0] = toupper(citys[0]);
+            searchcity = gl_sti;
+            printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
+            printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            while(searchcity != NULL)
+            {
+                if(strcmp(citys,searchcity->birth_city) == 0)
+                {
+                    foundcity++;
+                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n",searchcity->name,searchcity->family,searchcity->icode,searchcity->birth_date,searchcity->birth_city,searchcity->study_field,searchcity->student_number,searchcity->phone_number,searchcity->email);
+                    printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                }
+                searchcity = searchcity->next;
+            }
+            if(foundcity == 0)
+            {
+                printf("-----------------------------------------------------------------------------EMPTY-----------------------------------------------------------------------------\n");
+            }
+            char exitd[10];
+            char againd[10];
+            for(;;)
+            {
+                printf("\nFor return to report page type (exit) and for searching again type (again) : ");
+                scanf("%s", exitd);
+                if(strcmp(exitd,"exit") == 0)
+                {
+                    system("cls");
+                    reportal();
+                }
+                else if(strcmp(againd,"again"))
+                {
+                    system("cls");
+                    break;
+                }
+            }
+        }
+    }
+}
+int change_date(char dates[15])
+{
+    int year, month, day;
+
+    sscanf(dates, "%d-%d-%d", &day, &month, &year);
+    int res;
+    res = (year*10000) + (month*100) + day;
+    return res;
+}
+void spe_date()
+{
+    struct StudentInfo *date;
+    int datech = 0;
+    char startdate[15];
+    int startdaten;
+    char enddate[15];
+    int endcheck;
+    int enddaten;
+    int studentdate;
+    for(;;)
+    {
+        for(;;)
+        {
+            printf("Enter the start date of range : ");
+            scanf("%s", startdate);
+            if(checkDate(startdate) == 1)
+            {
+                startdaten = change_date(startdate);
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the end date of range : ");
+            scanf("%s", enddate);
+            endcheck = change_date(enddate);
+            if(endcheck < startdaten)
+            {
+                printf("Invalid input!\nPlease enter your date carefully!\n");
+            }
+            else
+            {
+                enddaten = endcheck;
+                break;
+            }
+        }
+        date = gl_sti;
+        printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
+        printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        while(date != NULL)
+        {
+            studentdate = change_date(date->birth_date);
+            if(studentdate <= enddaten && studentdate >= startdaten)
+            {
+                datech++;
+                printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n",date->name,date->family,date->icode,date->birth_date,date->birth_city,date->study_field,date->student_number,date->phone_number,date->email);
+                printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            }
+            date = date->next;
+        }
+        if(datech == 0)
+        {
+            printf("-----------------------------------------------------------------------------EMPTY-----------------------------------------------------------------------------\n");
+        }
+        char exitd[10];
+        for(;;)
+        {
+            printf("\nFor return to report page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
+            {
+                system("cls");
+                reportal();
+            }
+            else if(strcmp(exitd,"again") == 0)
+            {
+                system("cls");
+                break;
+            }
+            else
+            {
+                printf("Invalid input!\n");
             }
         }
     }
@@ -4677,7 +4823,12 @@ void newStIn()
             scanf("%s", birth_citys);
             if(checkInput(birth_citys) == 1)
             {
-                break;
+                strlwr(birth_citys);
+                if(isalpha(birth_citys[0]) == 1)
+                {
+                    birth_citys[0] = toupper(birth_citys[0]);
+                    break;
+                }
             }
         }
         for(;;)
