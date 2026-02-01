@@ -91,6 +91,9 @@ void firedUser();
 void backup();
 void Dhbackup();
 void Asbackup();
+void Sibackup();
+void Clbackup();
+void Sgbackup();
 int address_backup(char addr[300]);
 void rdAs();
 void rdDh();
@@ -294,15 +297,13 @@ void adminPage()
     else if(admin_choice_num == 7)
     {
         system("cls");
-        return startMenu();
+        startMenu();
     }
 }
 void userList()
 {
     printf("--------Department Head--------\n");
     DepHeadprint();
-    printf("\n--------Academic Staff--------\n");
-    AcStaffprint();
 }
 int numberChoice(int number)
 {
@@ -476,10 +477,10 @@ void firedUser()
 }
 void backup()
 {
-    printf("--------Back Up--------\n");
-    printf("1. Department Head file\n2. Academic Staff file\n");
+    printf("------Back Up------\n\n\n");
+    printf("1. Department Head file\n2. Academic Staff file\n3. Student Info file\n4. Course List file\n5. Student Grade file\n6. Exit\n\n");
 
-    int backup_choice_num = numberChoice(2);
+    int backup_choice_num = numberChoice(6);
     if(backup_choice_num == 1)
     {
         system("cls");
@@ -489,6 +490,26 @@ void backup()
     {
         system("cls");
         Asbackup();
+    }
+    else if(backup_choice_num == 3)
+    {
+        system("cls");
+        Sibackup();
+    }
+    else if(backup_choice_num == 4)
+    {
+        system("cls");
+        Clbackup();
+    }
+    else if(backup_choice_num == 5)
+    {
+        system("cls");
+        Sgbackup();
+    }
+    else if(backup_choice_num == 6)
+    {
+        system("cls");
+        adminPage();
     }
 }
 void Dhbackup()
@@ -539,12 +560,12 @@ void Dhbackup()
             char exit[10];
             for(;;)
             {
-                printf("\nFor return to Admin page type (exit) : ");
+                printf("\nFor return to Backup page type (exit) : ");
                 scanf("%s", exit);
                 if(strcmp(exit,"exit") == 0)
                 {
                     system("cls");
-                    return adminPage();
+                    backup();
                 }
                 printf("Invalid input!\n");
             }
@@ -601,12 +622,197 @@ void Asbackup()
             char exit[10];
             for(;;)
             {
-                printf("\nFor return to Admin page type (exit) : ");
+                printf("\nFor return to Backup page type (exit) : ");
                 scanf("%s", exit);
                 if(strcmp(exit,"exit") == 0)
                 {
                     system("cls");
-                    return adminPage();
+                    backup();
+                }
+                printf("Invalid input!\n");
+            }
+        }
+    }
+}
+void Sibackup()
+{
+    FILE *fs;
+    fs = fopen("StudentInfo.txt", "r");
+    if(fs == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        int i = 0;
+        char address[300];
+        for(;;)
+        {
+            printf("Enter the back up address : ");
+            scanf("%s", address);
+            if(address_backup(address) == 1)
+            {
+                break;
+            }
+        }
+        FILE *fsbackup;
+        strcat(address,".txt");
+        fsbackup = fopen(address, "w");
+        if(fsbackup == NULL)
+        {
+            printf("File can not be opened!");
+            return;
+        }
+        else
+        {
+            char cp;
+            for(;;)
+            {
+                cp = fgetc(fs);
+                if(cp == EOF)
+                {
+                    break;
+                }
+                else
+                {
+                    fputc(cp, fsbackup);
+                }
+            }
+            fclose(fsbackup);
+            fclose(fs);
+            printf("Process is completed!\n");
+            char exit[10];
+            for(;;)
+            {
+                printf("\nFor return to Backup page type (exit) : ");
+                scanf("%s", exit);
+                if(strcmp(exit,"exit") == 0)
+                {
+                    system("cls");
+                    backup();
+                }
+                printf("Invalid input!\n");
+            }
+        }
+    }
+}
+void Clbackup()
+{
+    FILE *fc;
+    fc = fopen("CourseList.txt", "r");
+    if(fc == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        int i = 0;
+        char address[300];
+        for(;;)
+        {
+            printf("Enter the back up address : ");
+            scanf("%s", address);
+            if(address_backup(address) == 1)
+            {
+                break;
+            }
+        }
+        FILE *fcbackup;
+        strcat(address,".txt");
+        fcbackup = fopen(address, "w");
+        if(fcbackup == NULL)
+        {
+            printf("File can not be opened!");
+            return;
+        }
+        else
+        {
+            char cp;
+            for(;;)
+            {
+                cp = fgetc(fc);
+                if(cp == EOF)
+                {
+                    break;
+                }
+                else
+                {
+                    fputc(cp, fcbackup);
+                }
+            }
+            fclose(fcbackup);
+            fclose(fc);
+            printf("Process is completed!\n");
+            char exit[10];
+            for(;;)
+            {
+                printf("\nFor return to Backup page type (exit) : ");
+                scanf("%s", exit);
+                if(strcmp(exit,"exit") == 0)
+                {
+                    system("cls");
+                    backup();
+                }
+                printf("Invalid input!\n");
+            }
+        }
+    }
+}
+void Sgbackup()
+{
+    FILE *fg;
+    fg = fopen("StudentGrade.txt", "r");
+    if(fg == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        int i = 0;
+        char address[300];
+        for(;;)
+        {
+            printf("Enter the back up address : ");
+            scanf("%s", address);
+            if(address_backup(address) == 1)
+            {
+                break;
+            }
+        }
+        FILE *fgbackup;
+        strcat(address,".txt");
+        fgbackup = fopen(address, "w");
+        if(fgbackup == NULL)
+        {
+            printf("File can not be opened!");
+        }
+        else
+        {
+            char cp;
+            for(;;)
+            {
+                cp = fgetc(fg);
+                if(cp == EOF)
+                {
+                    break;
+                }
+                else
+                {
+                    fputc(cp, fgbackup);
+                }
+            }
+            fclose(fgbackup);
+            fclose(fg);
+            printf("Process is completed!\n");
+            char exit[10];
+            for(;;)
+            {
+                printf("\nFor return to Backup page type (exit) : ");
+                scanf("%s", exit);
+                if(strcmp(exit,"exit") == 0)
+                {
+                    system("cls");
+                    backup();
                 }
                 printf("Invalid input!\n");
             }
@@ -1368,11 +1574,13 @@ void DepHeadprint()
             if(strcmp(exit,"exit") == 0)
             {
                 system("cls");
-                return adminPage();
+                adminPage();
             }
             printf("Invalid input!\n");
         }
     }
+    printf("\n--------Academic Staff--------\n");
+    AcStaffprint();
 }
 void newAcStf()
 {
@@ -1626,7 +1834,8 @@ void AcStaffprint()
         if(strcmp(exit,"exit") == 0)
         {
             system("cls");
-            return adminPage();
+            exitt = 0;
+            adminPage();
         }
         printf("Invalid input!\n");
     }
@@ -3153,7 +3362,7 @@ void reportdl()
     {
         system("cls");
         srt_name();
-        all_student();
+        co_grades();
     }
     else if(report_dep_choice == 9)
     {
