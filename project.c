@@ -4,6 +4,7 @@
 #include<stdlib.h>
 #include<time.h>
 #include<windows.h>
+#include<conio.h>
 
 struct DepartmentHead{
     char name[60];
@@ -229,7 +230,7 @@ void adminLogin()
     for(;;)
     {
         printf("Enter the username : ");
-        gets(admin_user);
+        scanf("%s", admin_user);
         if(strcmp(admin_user,admin_user_check) != 0)
         {
             printf("Username is not correct!\n");
@@ -241,17 +242,55 @@ void adminLogin()
     }
     char admin_pass[50];
     char admin_pass_check[50] = "a";
+    char chp;
+    int donepass = 0;
+    int errorcount = 0;
     for(;;)
     {
+        int i = 0;
         printf("Enter the password : ");
-        gets(admin_pass);
-        if(strcmp(admin_pass,admin_pass_check) != 0)
+        for(;;)
         {
-            printf("Password is not correct!\n");
+            chp = getch();
+            if(chp == 13)
+            {
+                admin_pass[i] = '\0';
+                if(strcmp(admin_pass,admin_pass_check) != 0)
+                {
+                    printf("\nPassword is not correct!\n");
+                    errorcount++;
+                    break;
+                }
+                else
+                {
+                    donepass = 1;
+                    break;
+                }
+            }
+            else if(chp == 8)
+            {
+                if(i > 0)
+                {
+                    i--;
+                    printf("\b \b");
+                }
+            }
+            else
+            {
+                admin_pass[i] = chp;
+                i++;
+                printf("*");
+            }
         }
-        else
+        if(donepass == 1)
         {
             break;
+        }
+        else if(errorcount == 3)
+        {
+            errorcount = 0;
+            printf("\nToo many attempts!\nYou can try again in 3 minutes.\n");
+            Sleep(180000);
         }
     }
     system("cls");
@@ -2254,43 +2293,38 @@ void departmentLogin()
 {
     struct DepartmentHead *loginu;
     struct DepartmentHead *loginp;
-    loginu = malloc(sizeof(struct DepartmentHead));
-    if(loginu == NULL)
+    printf("Login to Department Head account : \n\n");
+    char department_user[60];
+    for(;;)
     {
-        printf("Memory not allocated!");
-    }
-    else
-    {
-        printf("Login to Department Head account : \n\n");
-        char department_user[60];
-        for(;;)
+        int pass_logu = 0;
+        int pass_logp = 0;
+        loginu = gl_rdh;
+        printf("Enter the username : ");
+        scanf("%s", department_user);
+        while(loginu != NULL)
         {
-            int pass_logu = 0;
-            int pass_logp = 0;
-            loginu = gl_rdh;
-            printf("Enter the username : ");
-            scanf("%s", department_user);
-            while(loginu != NULL)
+            if(strcmp(department_user,loginu->username) == 0)
             {
-                if(strcmp(department_user,loginu->username) == 0)
+                pass_logu = 1;
+                char log_pass[60];
+                char chp;
+                int errorcount = 0;
+                strcpy(log_pass,loginu->password);
+                printf("%s\n\n", log_pass);
+                char department_pass[60];
+                for(;;)
                 {
-                    pass_logu = 1;
-                    char log_pass[60];
-                    strcpy(log_pass,loginu->password);
-                    printf("%s\n\n", log_pass);
-                    loginp = malloc(sizeof(struct DepartmentHead));
-                    if(loginp == NULL)
+                    int i = 0;
+                    loginp = loginu;
+                    int donepass = 0;
+                    printf("Enter the password : ");
+                    for(;;)
                     {
-                        printf("Memory not allocated!");
-                    }
-                    else
-                    {
-                        char department_pass[60];
-                        for(;;)
+                        chp = getch();
+                        if(chp == 13)
                         {
-                            loginp = loginu;
-                            printf("Enter the password : ");
-                            scanf("%s", department_pass);
+                            department_pass[i] = '\0';
                             while(loginp != NULL)
                             {
                                 if(strcmp(department_pass,log_pass) == 0)
@@ -2301,30 +2335,57 @@ void departmentLogin()
                             }
                             if(pass_logp == 0)
                             {
-                                printf("Password is not correct!\n");
+                                printf("\nPassword is not correct!\n");
+                                errorcount++;
+                                break;
                             }
                             else if(pass_logp == 1)
                             {
                                 strcpy(USER,loginu->username);
+                                donepass = 1;
                                 break;
                             }
                         }
+                        else if(chp == 8)
+                        {
+                            if(i > 0)
+                            {
+                                printf("\b \b");
+                                i--;
+                            }
+                        }
+                        else
+                        {
+                            department_pass[i] = chp;
+                            i++;
+                            printf("*");
+                        }
+                    }
+                    if(donepass == 1)
+                    {
+                        break;
+                    }
+                    else if(errorcount == 3)
+                    {
+                        errorcount = 0;
+                        printf("\nToo many attempts!\nYou can try again in 3 minutes.\n");
+                        Sleep(180000);
                     }
                 }
-                loginu = loginu->next;
             }
-            if(pass_logu == 0)
-            {
-                printf("Username not found!\n");
-            }
-            else if(pass_logu == 1)
-            {
-                break;
-            }
+            loginu = loginu->next;
         }
-        system("cls");
-        departmentPage();
+        if(pass_logu == 0)
+        {
+            printf("Username not found!\n");
+        }
+        else if(pass_logu == 1)
+        {
+            break;
+        }
     }
+    system("cls");
+    departmentPage();
 }
 void departmentPage()
 {
@@ -2378,88 +2439,110 @@ void academicLogin()
 {
     struct AcademicStaff *loginu;
     struct AcademicStaff *loginp;
-    loginu = malloc(sizeof(struct AcademicStaff));
-    if(loginu == NULL)
+    printf("Login to Academic Staff account : \n\n");
+    char academic_user[60];
+    for(;;)
     {
-        printf("Memory not allocated!");
-    }
-    else
-    {
-        printf("Login to Academic Staff account : \n\n");
-        char academic_user[60];
-        for(;;)
+        int pass_logu = 0;
+        int pass_logp = 0;
+        loginu = gl_ras;
+        printf("Enter the username : ");
+        scanf("%s", academic_user);
+        while(loginu != NULL)
         {
-            int pass_logu = 0;
-            int pass_logp = 0;
-            loginu = gl_ras;
-            printf("Enter the username : ");
-            scanf("%s", academic_user);
-            while(loginu != NULL)
+            if(strcmp(academic_user,loginu->username) == 0)
             {
-                if(strcmp(academic_user,loginu->username) == 0)
+                if(strcmp(loginu->status,"Fired") == 0)
                 {
-                    if(strcmp(loginu->status,"Fired") == 0)
+                    pass_logu = 2;
+                }
+                else
+                {
+                    pass_logu = 1;
+                    char log_pass[60];
+                    char chp;
+                    strcpy(log_pass,loginu->password);
+                    printf("%s\n\n", log_pass);
+                    char academic_pass[60];
+                    int errorcount = 0;
+                    for(;;)
                     {
-                        pass_logu = 2;
-                    }
-                    else
-                    {
-                        pass_logu = 1;
-                        char log_pass[60];
-                        strcpy(log_pass,loginu->password);
-                        printf("%s\n\n", log_pass);
-                        loginp = malloc(sizeof(struct AcademicStaff));
-                        if(loginp == NULL)
+                        int i = 0;
+                        loginp = loginu;
+                        int donepass = 0;
+                        printf("Enter the password : ");
+                        for(;;)
                         {
-                            printf("Memory not allocated!");
-                        }
-                        else
-                        {
-                            char academic_pass[60];
-                            for(;;)
+                            chp = getch();
+                            if(chp == 13)
                             {
-                                loginp = loginu;
-                                printf("Enter the password : ");
-                                scanf("%s", academic_pass);
+                                academic_pass[i] = '\0';
                                 while(loginp != NULL)
                                 {
                                     if(strcmp(academic_pass,log_pass) == 0)
                                     {
-                                        pass_logp = 1;
+                                            pass_logp = 1;
                                     }
                                     loginp = loginp->next;
                                 }
                                 if(pass_logp == 0)
                                 {
-                                    printf("Password is not correct!\n");
+                                    printf("\nPassword is not correct!\n");
+                                    errorcount++;
+                                    break;
                                 }
                                 else if(pass_logp == 1)
                                 {
                                     strcpy(USER,loginu->username);
+                                    donepass = 1;
                                     break;
                                 }
                             }
+                            else if(chp == 8)
+                            {
+                                if(i > 0)
+                                {
+                                    printf("\b \b");
+                                    i--;
+                                }
+                            }
+                            else
+                            {
+                                academic_pass[i] = chp;
+                                i++;
+                                printf("*");
+                            }
+                        }
+                        if(donepass == 1)
+                        {
+                            break;
+                        }
+                        else if(errorcount == 3)
+                        {
+                            errorcount = 0;
+                            printf("\nToo many attempts!\nYou can try again in 3 minutes.\n");
+                            Sleep(180000);
                         }
                     }
                 }
-                loginu = loginu->next;
             }
-            if(pass_logu == 0)
-            {
-                printf("Username not found!\n");
-            }
-            else if(pass_logu == 1)
-            {
-                break;
-            }
-            else if(pass_logu == 2)
-            {
-                printf("You had been fired!\n");
-            }
+            loginu = loginu->next;
         }
-        system("cls");
-        academicPage();
+        if(pass_logu == 0)
+        {
+            printf("Username not found!\n");
+        }
+        else if(pass_logu == 1)
+        {
+            break;
+        }
+        else if(pass_logu == 2)
+        {
+            printf("You had been fired!\n");
+        }
     }
+    system("cls");
+    academicPage();
 }
 void academicPage()
 {
