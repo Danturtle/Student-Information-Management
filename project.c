@@ -83,8 +83,6 @@ struct LoginReport *prlr;
 struct LoginReport *gl_lr;
 
 int Free = 0;
-int list = 0;
-int listac = 0;
 int exitt = 0;
 char USER[60];
 int ccode = 1000;
@@ -99,6 +97,9 @@ void adminPage();
 void userList();
 void delUser();
 void reportl();
+void reportlpage();
+void logprint();
+void logtime();
 void firedUser();
 void backup();
 void Dhbackup();
@@ -301,7 +302,7 @@ void adminLogin()
         {
             strcpy(STATUSLOG,"LOGIN");
             time_t timeg = time(NULL);
-            strftime(TIMEG, sizeof(TIMEG), "%Y-%m-%d-%H:%M:%S", localtime(&timeg));
+            strftime(TIMEG, sizeof(TIMEG), "%d-%m-%Y_%H:%M:%S", localtime(&timeg));
             newLogin();
             break;
         }
@@ -356,7 +357,7 @@ void adminPage()
     {
         strcpy(STATUSLOG,"LOGOUT");
         time_t timeg = time(NULL);
-        strftime(TIMEG, sizeof(TIMEG), "%Y-%m-%d_%H:%M:%S", localtime(&timeg));
+        strftime(TIMEG, sizeof(TIMEG), "%d-%m-%Y_%H:%M:%S", localtime(&timeg));
         newLogin();
         system("cls");
         startMenu();
@@ -476,7 +477,7 @@ void delUser()
 }
 void reportl()
 {
-    printf("-------Users list-------\n");
+    printf("-------Users list-------\n\n\n");
     printf("1. Academic Staff list\n2. Department Head list\n3. Fired users\n4. Log list\n5. Exit\n\n");
 
     int report_choice_num = numberChoice(5);
@@ -499,6 +500,7 @@ void reportl()
     else if(report_choice_num == 4)
     {
         system("cls");
+        reportlpage();
     }
     else if(report_choice_num == 5)
     {
@@ -508,10 +510,143 @@ void reportl()
 }
 void reportlpage()
 {
-    printf("------Log list------\n");
-    printf("1. Log list\n2. Log list by date\n3. \n4. Log list\n5. Exit\n\n");
+    rdLr();
+    printf("------Log list------\n\n\n");
+    printf("1. Log list\n2. Log list in special period\n3. Log list by username\n4. Exit\n\n");
 
-    int report_choice_num = numberChoice(5);
+    int report_choice_num = numberChoice(4);
+    if(report_choice_num == 1)
+    {
+        system("cls");
+        logprint();
+    }
+    else if(report_choice_num == 2)
+    {
+        system("cls");
+        logtime();
+    }
+    else if(report_choice_num == 3)
+    {
+        system("cls");
+    }
+    else if(report_choice_num == 4)
+    {
+        system("cls");
+        reportl();
+    }
+}
+void logprint()
+{
+    struct LoginReport *printer;
+    printer = gl_lr;
+    printf("----------------------------------------------------\n");
+    printf("| %-12s | %-20s | %-10s |\n","Username","Date & Time","Activity");
+    printf("----------------------------------------------------\n");
+    if(printer == NULL)
+    {
+        printf("-----------------------EMPTY------------------------\n");
+    }
+    while(printer != NULL)
+    {
+        printf("| %-12s | %-20s | %-10s |\n",printer->username,printer->datereport,printer->status);
+        printf("----------------------------------------------------\n");
+        printer = printer->next;
+    }
+    char exit[10];
+    for(;;)
+    {
+        printf("\nFor return to Admin page type (exit) : ");
+        scanf("%s", exit);
+        if(strcmp(exit,"exit") == 0)
+        {
+            system("cls");
+            exitt = 0;
+            adminPage();
+        }
+        printf("Invalid input!\n");
+    }
+}
+void logtime()
+{
+    struct LoginReport *printer;
+    int datech = 0;
+    char startdate[15];
+    int startdaten;
+    char enddate[15];
+    int endcheck;
+    int enddaten;
+    int logindate;
+    for(;;)
+    {
+        for(;;)
+        {
+            printf("Enter the start date of range : ");
+            scanf("%s", startdate);
+            if(checkDate(startdate) == 1)
+            {
+                startdaten = change_date(startdate);
+                break;
+            }
+        }
+        for(;;)
+        {
+            printf("Enter the end date of range : ");
+            scanf("%s", enddate);
+            endcheck = change_date(enddate);
+            if(endcheck < startdaten)
+            {
+                printf("Invalid input!\nPlease enter your date carefully!\n");
+            }
+            else
+            {
+                enddaten = endcheck;
+                break;
+            }
+        }
+        printer = gl_lr;
+        printf("----------------------------------------------------\n");
+        printf("| %-12s | %-20s | %-10s |\n","Username","Date & Time","Activity");
+        printf("----------------------------------------------------\n");
+        if(printer == NULL)
+        {
+            printf("-----------------------EMPTY------------------------\n");
+        }
+        while(printer != NULL)
+        {
+            logindate = change_date(printer->datereport);
+            if(logindate <= enddaten && logindate >= startdaten)
+            {
+                datech++;
+                printf("| %-12s | %-20s | %-10s |\n",printer->username,printer->datereport,printer->status);
+                printf("----------------------------------------------------\n");
+            }
+            printer = printer->next;
+        }
+        if(datech == 0)
+        {
+            printf("-----------------------EMPTY------------------------\n");
+        }
+        char exitd[10];
+        for(;;)
+        {
+            printf("\nFor return to log page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
+            {
+                system("cls");
+                reportlpage();
+            }
+            else if(strcmp(exitd,"again") == 0)
+            {
+                system("cls");
+                break;
+            }
+            else
+            {
+                printf("Invalid input!\n");
+            }
+        }
+    }
 }
 void firedUser()
 {
@@ -942,14 +1077,21 @@ void rdAs()
 {
     struct AcademicStaff *startr, *tempr, *new_lr, *oldr;
     FILE *read;
+    FILE *readn;
     read = fopen("AcademicStaff.txt", "r");
+    readn = fopen("AcademicStaff.txt", "r");
+    if(readn == NULL)
+    {
+        printf("File can not be opened!");
+    }
     if(read == NULL)
     {
         printf("File can not be opened!");
     }
     else
     {
-        if(feof(read) != 0)
+        char ch = fgetc(readn);
+        if(ch == EOF)
         {
             gl_ras = NULL;
         }
@@ -1035,14 +1177,21 @@ void rdDh()
 {
     struct DepartmentHead *startr, *tempr, *new_lr, *oldr;
     FILE *read;
+    FILE *readn;
     read = fopen("DepartmentHead.txt", "r");
+    readn = fopen("DepartmentHead.txt", "r");
+    if(readn == NULL)
+    {
+        printf("File can not be opened!");
+    }
     if(read == NULL)
     {
         printf("File can not be opened!");
     }
     else
     {
-        if(feof(read) != 0)
+        char ch = fgetc(readn);
+        if(ch == EOF)
         {
             gl_rdh = NULL;
         }
@@ -1128,14 +1277,21 @@ void rdSi()
 {
     struct StudentInfo *startr, *tempr, *new_lr, *oldr;
     FILE *read;
+    FILE *readn;
     read = fopen("StudentInfo.txt", "r");
+    readn = fopen("StudentInfo.txt", "r");
+    if(readn == NULL)
+    {
+        printf("File can not be opened!");
+    }
     if(read == NULL)
     {
         printf("File can not be opened!");
     }
     else
     {
-        if(feof(read) != 0)
+        char ch = fgetc(readn);
+        if(ch == EOF)
         {
             gl_sti = NULL;
         }
@@ -1221,14 +1377,21 @@ void rdCe()
 {
     struct CourseList *startr, *tempr, *new_lr, *oldr;
     FILE *read;
+    FILE *readn;
+    readn = fopen("CourseList.txt", "r");
     read = fopen("CourseList.txt", "r");
+    if(readn == NULL)
+    {
+        printf("File can not be opened!");
+    }
     if(read == NULL)
     {
         printf("File can not be opened!");
     }
     else
     {
-        if(feof(read) != 0)
+        char ch = fgetc(readn);
+        if(ch == EOF)
         {
             gl_cl = NULL;
         }
@@ -1308,14 +1471,21 @@ void rdSg()
 {
     struct StudentGrade *startr, *tempr, *new_lr, *oldr;
     FILE *read;
+    FILE *readn;
+    readn = fopen("StudentGrade.txt", "r");
     read = fopen("StudentGrade.txt", "r");
+    if(readn == NULL)
+    {
+        printf("File can not be opened!");
+    }
     if(read == NULL)
     {
         printf("File can not be opened!");
     }
     else
     {
-        if(feof(read) != 0)
+        char ch = fgetc(readn);
+        if(ch == EOF)
         {
             gl_sg = NULL;
         }
@@ -1394,14 +1564,21 @@ void rdLr()
 {
     struct LoginReport *startr, *tempr, *new_lr, *oldr;
     FILE *read;
+    FILE *readn;
+    readn = fopen("LoginReport.txt", "r");
     read = fopen("LoginReport.txt", "r");
+    if(readn == NULL)
+    {
+        printf("File can not be opened!");
+    }
     if(read == NULL)
     {
         printf("File can not be opened!");
     }
     else
     {
-        if(feof(read) != 0)
+        char ch = fgetc(readn);
+        if(ch == EOF)
         {
             gl_lr = NULL;
         }
@@ -1648,12 +1825,6 @@ void strDep()
             }
         }
     }
-    if(list == 1)
-    {
-        list++;
-        DepHeadprint();
-    }
-
     adminPage();
 }
 void newDepHead()
@@ -1790,32 +1961,20 @@ void newDepHead()
 }
 void DepHeadprint()
 {
-    list++;
-    if(list == 1)
+    struct DepartmentHead *printer;
+    printer = gl_rdh;
+    printf("--------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+    printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-12s | %-30s | %-12s | %-13s |\n","Name","Family","Start Date","Group","National ID","Phone number","Email","Username","Password");
+    printf("--------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+    if(printer == NULL)
     {
-        strDep();
+        printf("-------------------------------------------------------------------------------EMPTY--------------------------------------------------------------------------------\n");
     }
-    else
+    while(printer != NULL)
     {
-        struct DepartmentHead *printer;
-        printer = malloc(sizeof(struct DepartmentHead));
-        if(printer == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        else
-        {
-            printer = prdh;
-            printf("--------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-            printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-12s | %-30s | %-12s | %-13s |\n","Name","Family","Start Date","Group","National ID","Phone number","Email","Username","Password");
-            printf("--------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-            while(printer != NULL)
-            {
-                printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-12s | %-30s | %-12s | %-13s |\n", printer->name, printer->family, printer->start_date, printer->group_name, printer->icode, printer->phone_num, printer->email, printer->username, printer->password);
-                printf("--------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-                printer = printer->next;
-            }
-        }
+        printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-12s | %-30s | %-12s | %-13s |\n", printer->name, printer->family, printer->start_date, printer->group_name, printer->icode, printer->phone_num, printer->email, printer->username, printer->password);
+        printf("--------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        printer = printer->next;
     }
     if(exitt == 0)
     {
@@ -2043,41 +2202,24 @@ void strAcs()
             }
         }
     }
-    if(listac == 1)
-    {
-        listac++;
-        return AcStaffprint();
-    }
-    return adminPage();
+    adminPage();
 }
 void AcStaffprint()
 {
-    listac++;
-    if(listac == 1)
+    struct AcademicStaff *printer;
+    printer = gl_ras;
+    printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+    printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s | %-9s |\n","Name","Family","Register Date","Degree","Phone number","Email","Username","Password","Status");
+    printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+    if(printer == NULL)
     {
-        strAcs();
+        printf("-------------------------------------------------------------------------------EMPTY-------------------------------------------------------------------------------\n");
     }
-    else
+    while(printer != NULL)
     {
-        struct AcademicStaff *printer;
-        printer = malloc(sizeof(struct AcademicStaff));
-        if(printer == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        else
-        {
-            printer = pras;
-            printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-            printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s | %-9s |\n","Name","Family","Register Date","Degree","Phone number","Email","Username","Password","Status");
-            printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-            while(printer != NULL)
-            {
-                printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s | %-9s |\n", printer->name, printer->family, printer->register_date, printer->degree, printer->phone_num, printer->email, printer->username, printer->password, printer->status);
-                printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-                printer = printer->next;
-            }
-        }
+        printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s | %-9s |\n", printer->name, printer->family, printer->register_date, printer->degree, printer->phone_num, printer->email, printer->username, printer->password, printer->status);
+        printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        printer = printer->next;
     }
     char exit[10];
     for(;;)
@@ -2597,7 +2739,7 @@ void departmentLogin()
         {
             strcpy(STATUSLOG,"LOGIN");
             time_t timeg = time(NULL);
-            strftime(TIMEG, sizeof(TIMEG), "%Y-%m-%d-%H:%M:%S", localtime(&timeg));
+            strftime(TIMEG, sizeof(TIMEG), "%d-%m-%Y_%H:%M:%S", localtime(&timeg));
             newLogin();
             break;
         }
@@ -2651,7 +2793,7 @@ void departmentPage()
     {
         strcpy(STATUSLOG,"LOGOUT");
         time_t timeg = time(NULL);
-        strftime(TIMEG, sizeof(TIMEG), "%Y-%m-%d-%H:%M:%S", localtime(&timeg));
+        strftime(TIMEG, sizeof(TIMEG), "%d-%m-%Y_%H:%M:%S", localtime(&timeg));
         newLogin();
         system("cls");
         startMenu();
@@ -2758,7 +2900,7 @@ void academicLogin()
         {
             strcpy(STATUSLOG,"LOGIN");
             time_t timeg = time(NULL);
-            strftime(TIMEG, sizeof(TIMEG), "%Y-%m-%d-%H:%M:%S", localtime(&timeg));
+            strftime(TIMEG, sizeof(TIMEG), "%d-%m-%Y_%H:%M:%S", localtime(&timeg));
             newLogin();
             break;
         }
@@ -2806,7 +2948,7 @@ void academicPage()
     {
         strcpy(STATUSLOG,"LOGOUT");
         time_t timeg = time(NULL);
-        strftime(TIMEG, sizeof(TIMEG), "%Y-%m-%d-%H:%M:%S", localtime(&timeg));
+        strftime(TIMEG, sizeof(TIMEG), "%d-%m-%Y_%H:%M:%S", localtime(&timeg));
         newLogin();
         system("cls");
         startMenu();
