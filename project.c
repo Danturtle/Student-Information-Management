@@ -100,6 +100,7 @@ void reportl();
 void reportlpage();
 void logprint();
 void logtime();
+void loguser();
 void firedUser();
 void backup();
 void Dhbackup();
@@ -107,6 +108,7 @@ void Asbackup();
 void Sibackup();
 void Clbackup();
 void Sgbackup();
+void Lrbackup();
 int address_backup(char addr[300]);
 void rdAs();
 void rdDh();
@@ -115,6 +117,7 @@ void rdCe();
 void rdSg();
 void rdLr();
 void newLogin();
+void strLgr();
 int numberChoice();
 void strDep();
 void newDepHead();
@@ -229,12 +232,8 @@ void startMenu()
         rdSi();
         rdSg();
         rdCe();
+        rdLr();
         strStd();
-        strDep();
-        strAcs();
-        strGde();
-        strCse();
-        exit(0);
     }
 }
 void adminLogin()
@@ -510,7 +509,6 @@ void reportl()
 }
 void reportlpage()
 {
-    rdLr();
     printf("------Log list------\n\n\n");
     printf("1. Log list\n2. Log list in special period\n3. Log list by username\n4. Exit\n\n");
 
@@ -528,6 +526,7 @@ void reportlpage()
     else if(report_choice_num == 3)
     {
         system("cls");
+        loguser();
     }
     else if(report_choice_num == 4)
     {
@@ -569,7 +568,6 @@ void logprint()
 void logtime()
 {
     struct LoginReport *printer;
-    int datech = 0;
     char startdate[15];
     int startdaten;
     char enddate[15];
@@ -578,6 +576,7 @@ void logtime()
     int logindate;
     for(;;)
     {
+        int datech = 0;
         for(;;)
         {
             printf("Enter the start date of range : ");
@@ -648,6 +647,63 @@ void logtime()
         }
     }
 }
+void loguser()
+{
+    struct LoginReport *printer;
+    char usersearch[60];
+    for(;;)
+    {
+
+        int userch = 0;
+        printf("Enter the username : ");
+        scanf("%s", usersearch);
+        if(checkInput(usersearch) == 1)
+        {
+            printer = gl_lr;
+            printf("----------------------------------------------------\n");
+            printf("| %-12s | %-20s | %-10s |\n","Username","Date & Time","Activity");
+            printf("----------------------------------------------------\n");
+            if(printer == NULL)
+            {
+                printf("-----------------------EMPTY------------------------\n");
+            }
+            while(printer != NULL)
+            {
+                if(strcmp(usersearch,printer->username) == 0)
+                {
+                    userch++;
+                    printf("| %-12s | %-20s | %-10s |\n",printer->username,printer->datereport,printer->status);
+                    printf("----------------------------------------------------\n");
+                }
+                printer = printer->next;
+            }
+            if(userch == 0)
+            {
+                printf("-----------------------EMPTY------------------------\n");
+            }
+        }
+        char exitd[10];
+        for(;;)
+        {
+            printf("\nFor return to log page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
+            {
+                system("cls");
+                reportlpage();
+            }
+            else if(strcmp(exitd,"again") == 0)
+            {
+                system("cls");
+                break;
+            }
+            else
+            {
+                printf("Invalid input!\n");
+            }
+        }
+    }
+}
 void firedUser()
 {
     int fired_num = 0;
@@ -694,9 +750,9 @@ void firedUser()
 void backup()
 {
     printf("------Back Up------\n\n\n");
-    printf("1. Department Head file\n2. Academic Staff file\n3. Student Info file\n4. Course List file\n5. Student Grade file\n6. Exit\n\n");
+    printf("1. Department Head file\n2. Academic Staff file\n3. Student Info file\n4. Course List file\n5. Student Grade file\n6. Login Report file\n7. Exit\n\n");
 
-    int backup_choice_num = numberChoice(6);
+    int backup_choice_num = numberChoice(7);
     if(backup_choice_num == 1)
     {
         system("cls");
@@ -723,6 +779,11 @@ void backup()
         Sgbackup();
     }
     else if(backup_choice_num == 6)
+    {
+        system("cls");
+        Lrbackup();
+    }
+    else if(backup_choice_num == 7)
     {
         system("cls");
         adminPage();
@@ -1019,6 +1080,67 @@ void Sgbackup()
             }
             fclose(fgbackup);
             fclose(fg);
+            printf("Process is completed!\n");
+            char exit[10];
+            for(;;)
+            {
+                printf("\nFor return to Backup page type (exit) : ");
+                scanf("%s", exit);
+                if(strcmp(exit,"exit") == 0)
+                {
+                    system("cls");
+                    backup();
+                }
+                printf("Invalid input!\n");
+            }
+        }
+    }
+}
+void Lrbackup()
+{
+    FILE *fl;
+    fl = fopen("LoginReport.txt", "r");
+    if(fl == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        int i = 0;
+        char address[300];
+        for(;;)
+        {
+            printf("Enter the back up address : ");
+            scanf("%s", address);
+            if(address_backup(address) == 1)
+            {
+                break;
+            }
+        }
+        FILE *flbackup;
+        strcat(address,".txt");
+        flbackup = fopen(address, "w");
+        if(flbackup == NULL)
+        {
+            printf("File can not be opened!");
+        }
+        else
+        {
+            char cp;
+            for(;;)
+            {
+                cp = fgetc(fl);
+                if(cp == EOF)
+                {
+                    break;
+                }
+                else
+                {
+                    fputc(cp, flbackup);
+                }
+            }
+            fclose(flbackup);
+            fclose(fl);
             printf("Process is completed!\n");
             char exit[10];
             for(;;)
@@ -1662,6 +1784,7 @@ void newLogin()
         fprintf(loginrep, "%s\n", TIMEG);
         fprintf(loginrep, "%s\n", STATUSLOG);
         fclose(loginrep);
+        strLgr();
     }
 }
 void strLgr()
@@ -1735,6 +1858,7 @@ void strLgr()
                 free(old);
                 free(new_l);
                 free(temp);
+                exit(0);
             }
         }
     }
@@ -1822,6 +1946,7 @@ void strDep()
                 free(old);
                 free(new_l);
                 free(temp);
+                strAcs();
             }
         }
     }
@@ -2199,6 +2324,7 @@ void strAcs()
                 free(old);
                 free(new_l);
                 free(temp);
+                strGde();
             }
         }
     }
@@ -3093,6 +3219,7 @@ void strCse()
                 free(old);
                 free(new_l);
                 free(temp);
+                strLgr();
             }
         }
     }
@@ -3289,6 +3416,7 @@ void strGde()
                 free(old);
                 free(new_l);
                 free(temp);
+                strCse();
             }
         }
     }
@@ -5315,9 +5443,9 @@ void spe_city()
 {
     struct StudentInfo *searchcity;
     char citys[50];
-    int foundcity = 0;
     for(;;)
     {
+        int foundcity = 0;
         printf("Enter the city name : ");
         scanf("%s", citys);
         if(checkInput(citys) == 1)
@@ -5377,7 +5505,6 @@ int change_date(char dates[15])
 void spe_date()
 {
     struct StudentInfo *date;
-    int datech = 0;
     char startdate[15];
     int startdaten;
     char enddate[15];
@@ -5386,6 +5513,7 @@ void spe_date()
     int studentdate;
     for(;;)
     {
+        int datech = 0;
         for(;;)
         {
             printf("Enter the start date of range : ");
@@ -5661,6 +5789,7 @@ void strStd()
                 free(old);
                 free(new_l);
                 free(temp);
+                strDep();
             }
         }
     }
