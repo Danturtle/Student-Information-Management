@@ -73,6 +73,15 @@ struct StudentGrade{
 struct StudentGrade *prsg;
 struct StudentGrade *gl_sg;
 
+struct LoginReport{
+    char username[60];
+    char datereport[20];
+    char status[20];
+    struct LoginReport *next;
+};
+struct LoginReport *prlr;
+struct LoginReport *gl_lr;
+
 int Free = 0;
 int list = 0;
 int listac = 0;
@@ -81,6 +90,8 @@ char USER[60];
 int ccode = 1000;
 int show_gpa = 0;
 int replist = 0;
+char STATUSLOG[15];
+char TIMEG[20];
 
 void startMenu();
 void adminLogin();
@@ -101,6 +112,8 @@ void rdDh();
 void rdSi();
 void rdCe();
 void rdSg();
+void rdLr();
+void newLogin();
 int numberChoice();
 void strDep();
 void newDepHead();
@@ -186,6 +199,7 @@ void startMenu()
     rdSi();
     rdCe();
     rdSg();
+    rdLr();
     printf("------Student Information Manager (SIM)------\n\n\n");
     printf("LOGIN :\n");
     printf("1. Admin\n2. Department Head\n3. Academic Staff\n4. Exit\n\n");
@@ -237,6 +251,7 @@ void adminLogin()
         }
         else
         {
+            strcpy(USER,admin_user);
             break;
         }
     }
@@ -284,6 +299,10 @@ void adminLogin()
         }
         if(donepass == 1)
         {
+            strcpy(STATUSLOG,"LOGIN");
+            time_t timeg = time(NULL);
+            strftime(TIMEG, sizeof(TIMEG), "%Y-%m-%d-%H:%M:%S", localtime(&timeg));
+            newLogin();
             break;
         }
         else if(errorcount == 3)
@@ -335,6 +354,10 @@ void adminPage()
     }
     else if(admin_choice_num == 7)
     {
+        strcpy(STATUSLOG,"LOGOUT");
+        time_t timeg = time(NULL);
+        strftime(TIMEG, sizeof(TIMEG), "%Y-%m-%d_%H:%M:%S", localtime(&timeg));
+        newLogin();
         system("cls");
         startMenu();
     }
@@ -429,7 +452,6 @@ void delUser()
                 printf("\nUsername not found!\n");
             }
             char exitd[10];
-            char againd[10];
             for(;;)
             {
                 printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
@@ -439,10 +461,14 @@ void delUser()
                     system("cls");
                     adminPage();
                 }
-                else if(strcmp(againd,"again"))
+                else if(strcmp(exitd,"again") == 0)
                 {
                     system("cls");
                     break;
+                }
+                else
+                {
+                    printf("Invalid input!\n");
                 }
             }
         }
@@ -451,9 +477,9 @@ void delUser()
 void reportl()
 {
     printf("-------Users list-------\n");
-    printf("1. Academic Staff list\n2. Department Head list\n3. Fired users\n\n");
+    printf("1. Academic Staff list\n2. Department Head list\n3. Fired users\n4. Log list\n5. Exit\n\n");
 
-    int report_choice_num = numberChoice(3);
+    int report_choice_num = numberChoice(5);
 
     if(report_choice_num == 1)
     {
@@ -470,6 +496,22 @@ void reportl()
         system("cls");
         firedUser();
     }
+    else if(report_choice_num == 4)
+    {
+        system("cls");
+    }
+    else if(report_choice_num == 5)
+    {
+        system("cls");
+        adminPage();
+    }
+}
+void reportlpage()
+{
+    printf("------Log list------\n");
+    printf("1. Log list\n2. Log list by date\n3. \n4. Log list\n5. Exit\n\n");
+
+    int report_choice_num = numberChoice(5);
 }
 void firedUser()
 {
@@ -1344,6 +1386,178 @@ void rdSg()
                     free(new_lr);
                     free(tempr);
                 }
+            }
+        }
+    }
+}
+void rdLr()
+{
+    struct LoginReport *startr, *tempr, *new_lr, *oldr;
+    FILE *read;
+    read = fopen("LoginReport.txt", "r");
+    if(read == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        if(feof(read) != 0)
+        {
+            gl_lr = NULL;
+        }
+        else
+        {
+            startr = malloc(sizeof(struct LoginReport));
+            if(startr == NULL)
+            {
+                printf("Memory not allocated!");
+            }
+            tempr = malloc(sizeof(struct LoginReport));
+            if(tempr == NULL)
+            {
+                printf("Memory not allocated!");
+            }
+            new_lr = malloc(sizeof(struct LoginReport));
+            if(new_lr == NULL)
+            {
+                printf("Memory not allocated!");
+            }
+            oldr = malloc(sizeof(struct LoginReport));
+            if(oldr == NULL)
+            {
+                printf("Memory not allocated!");
+            }
+            else
+            {
+                startr = new_lr;
+                tempr = new_lr;
+                fscanf(read, "%s", new_lr->username);
+                fscanf(read, "%s", new_lr->datereport);
+                fscanf(read, "%s", new_lr->status);
+                for(;;)
+                {
+                    if(feof(read) != 0)
+                    {
+                        oldr->next = NULL;
+                        break;
+                    }
+                    else
+                    {
+                        oldr = new_lr;
+                        new_lr = malloc(sizeof(struct LoginReport));
+                        if(new_lr == NULL)
+                        {
+                            printf("Memory not allocated!");
+                        }
+                        else
+                        {
+                            tempr->next = new_lr;
+                            tempr = new_lr;
+                            fscanf(read, "%s", new_lr->username);
+                            fscanf(read, "%s", new_lr->datereport);
+                            fscanf(read, "%s", new_lr->status);
+                        }
+                    }
+                }
+                gl_lr = startr;
+                fclose(read);
+                if(Free == 1)
+                {
+                    free(oldr);
+                    free(new_lr);
+                    free(tempr);
+                }
+            }
+        }
+    }
+}
+void newLogin()
+{
+    FILE *loginrep;
+    loginrep = fopen("LoginReport.txt", "a");
+    if(loginrep == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        fprintf(loginrep, "%s\n", USER);
+        fprintf(loginrep, "%s\n", TIMEG);
+        fprintf(loginrep, "%s\n", STATUSLOG);
+        fclose(loginrep);
+    }
+}
+void strLgr()
+{
+    struct LoginReport *start, *temp, *new_l, *old;
+    FILE *lginrp;
+    lginrp = fopen("LoginReport.txt", "r");
+    if(lginrp == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        start = malloc(sizeof(struct LoginReport));
+        if(start == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        temp = malloc(sizeof(struct LoginReport));
+        if(temp == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        new_l = malloc(sizeof(struct LoginReport));
+        if(new_l == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        old = malloc(sizeof(struct LoginReport));
+        if(old == NULL)
+        {
+            printf("Memory not allocated!");
+        }
+        else
+        {
+            start = new_l;
+            temp = new_l;
+            fscanf(lginrp, "%s", new_l->username);
+            fscanf(lginrp, "%s", new_l->datereport);
+            fscanf(lginrp, "%s", new_l->status);
+            for(;;)
+            {
+                if(feof(lginrp) != 0)
+                {
+                    old->next = NULL;
+                    break;
+                }
+                else
+                {
+                    old = new_l;
+                    new_l = malloc(sizeof(struct LoginReport));
+                    if(new_l == NULL)
+                    {
+                        printf("Memory not allocated!");
+                    }
+                    else
+                    {
+                        temp->next = new_l;
+                        temp = new_l;
+                        fscanf(lginrp, "%s", new_l->username);
+                        fscanf(lginrp, "%s", new_l->datereport);
+                        fscanf(lginrp, "%s", new_l->status);
+                    }
+                }
+            }
+            prlr = start;
+            gl_lr = prlr;
+            fclose(lginrp);
+            if(Free == 1)
+            {
+                free(old);
+                free(new_l);
+                free(temp);
             }
         }
     }
@@ -2381,6 +2595,10 @@ void departmentLogin()
         }
         else if(pass_logu == 1)
         {
+            strcpy(STATUSLOG,"LOGIN");
+            time_t timeg = time(NULL);
+            strftime(TIMEG, sizeof(TIMEG), "%Y-%m-%d-%H:%M:%S", localtime(&timeg));
+            newLogin();
             break;
         }
     }
@@ -2431,6 +2649,10 @@ void departmentPage()
     }
     else if(department_choice_num == 8)
     {
+        strcpy(STATUSLOG,"LOGOUT");
+        time_t timeg = time(NULL);
+        strftime(TIMEG, sizeof(TIMEG), "%Y-%m-%d-%H:%M:%S", localtime(&timeg));
+        newLogin();
         system("cls");
         startMenu();
     }
@@ -2534,6 +2756,10 @@ void academicLogin()
         }
         else if(pass_logu == 1)
         {
+            strcpy(STATUSLOG,"LOGIN");
+            time_t timeg = time(NULL);
+            strftime(TIMEG, sizeof(TIMEG), "%Y-%m-%d-%H:%M:%S", localtime(&timeg));
+            newLogin();
             break;
         }
         else if(pass_logu == 2)
@@ -2578,6 +2804,10 @@ void academicPage()
     }
     else if(academic_choice_num == 6)
     {
+        strcpy(STATUSLOG,"LOGOUT");
+        time_t timeg = time(NULL);
+        strftime(TIMEG, sizeof(TIMEG), "%Y-%m-%d-%H:%M:%S", localtime(&timeg));
+        newLogin();
         system("cls");
         startMenu();
     }
@@ -3381,7 +3611,6 @@ void delCourse()
                 printf("\nCourse not found!\n");
             }
             char exitd[10];
-            char againd[10];
             for(;;)
             {
                 printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
@@ -3391,10 +3620,14 @@ void delCourse()
                     system("cls");
                     departmentPage();
                 }
-                else if(strcmp(againd,"again"))
+                else if(strcmp(exitd,"again") == 0)
                 {
                     system("cls");
                     break;
+                }
+                else
+                {
+                    printf("Invalid input!\n");
                 }
             }
         }
@@ -3476,7 +3709,6 @@ void reportdl()
                 }
             }
             char exitd[10];
-            char againd[10];
             for(;;)
             {
                 printf("\nFor return to Report page type (exit) and for searching again type (again) : ");
@@ -3486,7 +3718,7 @@ void reportdl()
                     system("cls");
                     editStudentpage();
                 }
-                else if(strcmp(againd,"again"))
+                else if(strcmp(exitd,"again"))
                 {
                     system("cls");
                     break;
@@ -3533,7 +3765,6 @@ void reportdl()
                 printf("\n\nCourse not found!\n\n");
             }
             char exitd[10];
-            char againd[10];
             for(;;)
             {
                 printf("\nFor return to Report page type (exit) and for searching again type (again) : ");
@@ -3543,10 +3774,14 @@ void reportdl()
                     system("cls");
                     editStudentpage();
                 }
-                else if(strcmp(againd,"again"))
+                else if(strcmp(exitd,"again") == 0)
                 {
                     system("cls");
                     break;
+                }
+                else
+                {
+                    printf("Invalid input!\n");
                 }
             }
         }
@@ -3626,7 +3861,6 @@ void spe_student()
                 }
             }
             char exitd[10];
-            char againd[10];
             for(;;)
             {
                 printf("\nFor return to report page type (exit) and for searching again type (again) : ");
@@ -3645,10 +3879,14 @@ void spe_student()
                         reportdl();
                     }
                 }
-                else if(strcmp(againd,"again"))
+                else if(strcmp(exitd,"again") == 0)
                 {
                     system("cls");
                     break;
+                }
+                else
+                {
+                    printf("Invalid input!\n");
                 }
             }
         }
@@ -3895,7 +4133,6 @@ void st_grades()
             }
         }
         char exitd[10];
-        char againd[10];
         for(;;)
         {
             printf("\nFor return to report page type (exit) and for searching again type (again) : ");
@@ -3905,10 +4142,14 @@ void st_grades()
                 system("cls");
                 reportdl();
             }
-            else if(strcmp(againd,"again"))
+            else if(strcmp(exitd,"again") == 0)
             {
                 system("cls");
                 break;
+            }
+            else
+            {
+                printf("Invalid input!\n");
             }
         }
     }
@@ -3982,7 +4223,6 @@ void co_grades()
             printf("\nCourse not found!\n");
         }
         char exitd[10];
-        char againd[10];
         for(;;)
         {
             printf("\nFor return to report page type (exit) and for searching again type (again) : ");
@@ -3992,10 +4232,14 @@ void co_grades()
                 system("cls");
                 reportdl();
             }
-            else if(strcmp(againd,"again"))
+            else if(strcmp(exitd,"again") == 0)
             {
                 system("cls");
                 break;
+            }
+            else
+            {
+                printf("Invalid input!\n");
             }
         }
     }
@@ -4249,7 +4493,6 @@ void studentpass()
             printf("\n----No one has passed this course----\n\n");
         }
         char exitd[10];
-        char againd[10];
         for(;;)
         {
             printf("\nFor return to report page type (exit) and for searching again type (again) : ");
@@ -4259,10 +4502,14 @@ void studentpass()
                 system("cls");
                 reportdl();
             }
-            else if(strcmp(againd,"again"))
+            else if(strcmp(exitd,"again") == 0)
             {
                 system("cls");
                 break;
+            }
+            else
+            {
+                printf("Invalid input!\n");
             }
         }
     }
@@ -4329,7 +4576,6 @@ void studentnotpass()
             printf("\n----No one has failed this course----\n\n");
         }
         char exitd[10];
-        char againd[10];
         for(;;)
         {
             printf("\nFor return to report page type (exit) and for searching again type (again) : ");
@@ -4339,10 +4585,14 @@ void studentnotpass()
                 system("cls");
                 reportdl();
             }
-            else if(strcmp(againd,"again"))
+            else if(strcmp(exitd,"again") == 0)
             {
                 system("cls");
                 break;
+            }
+            else
+            {
+                printf("Invalid input!\n");
             }
         }
     }
@@ -4451,7 +4701,6 @@ void qualifiedc()
             printf("\n----No one has failed----\n\n");
         }
         char exitd[10];
-        char againd[10];
         for(;;)
         {
             printf("\nFor return to report page type (exit) and for searching again type (again) : ");
@@ -4461,10 +4710,14 @@ void qualifiedc()
                 system("cls");
                 reportdl();
             }
-            else if(strcmp(againd,"again"))
+            else if(strcmp(exitd,"again") == 0)
             {
                 system("cls");
                 break;
+            }
+            else
+            {
+                printf("Invalid input!\n");
             }
         }
     }
@@ -4948,7 +5201,6 @@ void spe_city()
                 printf("-----------------------------------------------------------------------------EMPTY-----------------------------------------------------------------------------\n");
             }
             char exitd[10];
-            char againd[10];
             for(;;)
             {
                 printf("\nFor return to report page type (exit) and for searching again type (again) : ");
@@ -4958,10 +5210,14 @@ void spe_city()
                     system("cls");
                     reportal();
                 }
-                else if(strcmp(againd,"again"))
+                else if(strcmp(exitd,"again") == 0)
                 {
                     system("cls");
                     break;
+                }
+                else
+                {
+                    printf("Invalid input!\n");
                 }
             }
         }
@@ -5346,7 +5602,6 @@ void editFields()
                 printf("\nStudent not found!\n");
             }
             char exitd[10];
-            char againd[10];
             for(;;)
             {
                 printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
@@ -5356,10 +5611,14 @@ void editFields()
                     system("cls");
                     editStudentpage();
                 }
-                else if(strcmp(againd,"again"))
+                else if(strcmp(exitd,"again") == 0)
                 {
                     system("cls");
                     break;
+                }
+                else
+                {
+                    printf("Invalid input!\n");
                 }
             }
         }
@@ -5416,7 +5675,6 @@ void editPhones()
                 printf("\nStudent not found!\n");
             }
             char exitd[10];
-            char againd[10];
             for(;;)
             {
                 printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
@@ -5426,10 +5684,14 @@ void editPhones()
                     system("cls");
                     editStudentpage();
                 }
-                else if(strcmp(againd,"again"))
+                else if(strcmp(exitd,"again") == 0)
                 {
                     system("cls");
                     break;
+                }
+                else
+                {
+                    printf("Invalid input!\n");
                 }
             }
         }
@@ -5486,7 +5748,6 @@ void editEmail()
                 printf("\nStudent not found!\n");
             }
             char exitd[10];
-            char againd[10];
             for(;;)
             {
                 printf("\nFor return to Edit student info page type (exit) and for searching again type (again) : ");
@@ -5496,10 +5757,14 @@ void editEmail()
                     system("cls");
                     editStudentpage();
                 }
-                else if(strcmp(againd,"again"))
+                else if(strcmp(exitd,"again") == 0)
                 {
                     system("cls");
                     break;
+                }
+                else
+                {
+                    printf("Invalid input!\n");
                 }
             }
         }
