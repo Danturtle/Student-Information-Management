@@ -192,6 +192,7 @@ void editPhones();
 void editEmail();
 void newStudentfile();
 int numCmp(char std_num[15]);
+void textColor(int color_num);
 
 void main()
 {
@@ -251,7 +252,9 @@ void adminLogin()
         scanf("%s", admin_user);
         if(strcmp(admin_user,admin_user_check) != 0)
         {
+            textColor(12);
             printf("Username is not correct!\n");
+            textColor(7);
         }
         else
         {
@@ -276,7 +279,9 @@ void adminLogin()
                 admin_pass[i] = '\0';
                 if(strcmp(admin_pass,admin_pass_check) != 0)
                 {
+                    textColor(12);
                     printf("\nPassword is not correct!\n");
+                    textColor(7);
                     errorcount++;
                     break;
                 }
@@ -386,8 +391,10 @@ int numberChoice(int number)
         int len_input = strlen(input);
         if(len_input > 2)
         {
+            textColor(12);
             printf("Invalid input!\n");
             printf("Please choose a number between the above list!\n");
+            textColor(7);
             pass_input = 1;
         }
         else
@@ -395,8 +402,10 @@ int numberChoice(int number)
             int check_input = isdigit(input[0]);
             if(check_input == 0)
             {
+                textColor(12);
                 printf("Invalid input!\n");
                 printf("Please choose a number between the above list!\n");
+                textColor(7);
                 pass_input = 1;
             }
         }
@@ -405,7 +414,9 @@ int numberChoice(int number)
             sscanf(input, "%d", &input_num);
             if(input_num > number || input_num == 0)
             {
+                textColor(12);
                 printf("Please choose a number between above options!\n");
+                textColor(7);
             }
             else
             {
@@ -414,6 +425,36 @@ int numberChoice(int number)
         }
     }
     return input_num;
+}
+int selectionCheck()
+{
+    for(;;)
+    {
+        char selection[20];
+        textColor(14);
+        printf("Are you sure(Yes or No)? ");
+        textColor(7);
+        scanf("%s", selection);
+        if(checkInput(selection) == 1)
+        {
+            strupr(selection);
+            if(strcmp(selection,"YES") == 0)
+            {
+                return 1;
+            }
+            else if(strcmp(selection,"NO") == 0)
+            {
+                return 0;
+            }
+            else
+            {
+                textColor(12);
+                printf("Invalid input!\n");
+                textColor(7);
+            }
+        }
+    }
+
 }
 void delUser()
 {
@@ -437,25 +478,33 @@ void delUser()
             {
                 if(strcmp(deleteus->username,userdelete) == 0)
                 {
-                    if(strcmp(deleteus->status,"Fired") == 0)
+                    found++;
+                    if(selectionCheck() == 1)
                     {
-                        printf("This user has been fired before!\n");
-                        found++;
-                    }
-                    else
-                    {
-                        strcpy(deleteus->status,"Fired");
-                        found++;
-                        newFile();
-                        printf("\nDONE!\n");
-                        break;
+                        if(strcmp(deleteus->status,"Fired") == 0)
+                        {
+                            textColor(14);
+                            printf("This user has been fired before!\n");
+                            textColor(7);
+                        }
+                        else
+                        {
+                            strcpy(deleteus->status,"Fired");
+                            newFile();
+                            textColor(10);
+                            printf("\nDONE!\n");
+                            textColor(7);
+                            break;
+                        }
                     }
                 }
                 deleteus = deleteus->next;
             }
             if(found == 0)
             {
+                textColor(14);
                 printf("\nUsername not found!\n");
+                textColor(7);
             }
             char exitd[10];
             for(;;)
@@ -474,7 +523,9 @@ void delUser()
                 }
                 else
                 {
+                    textColor(12);
                     printf("Invalid input!\n");
+                    textColor(7);
                 }
             }
         }
@@ -568,7 +619,9 @@ void logprint()
             exitt = 0;
             reportlpage();
         }
+        textColor(12);
         printf("Invalid input!\n");
+        textColor(7);
     }
 }
 void logtime()
@@ -600,7 +653,9 @@ void logtime()
             endcheck = change_date(enddate);
             if(endcheck < startdaten)
             {
+                textColor(12);
                 printf("Invalid input!\nPlease enter your date carefully!\n");
+                textColor(7);
             }
             else
             {
@@ -648,7 +703,9 @@ void logtime()
             }
             else
             {
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -705,7 +762,9 @@ void loguser()
             }
             else
             {
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -749,7 +808,9 @@ void firedUser()
                 system("cls");
                 return adminPage();
             }
+            textColor(12);
             printf("Invalid input!\n");
+            textColor(7);
         }
     }
 }
@@ -842,9 +903,11 @@ void Dhbackup()
                    fputc(cp, fdbackup);
                 }
             }
-            printf("Process is completed!\n");
             fclose(fdbackup);
             fclose(fd);
+            textColor(10);
+            printf("Process is completed!\n");
+            textColor(7);
             char exit[10];
             for(;;)
             {
@@ -855,7 +918,9 @@ void Dhbackup()
                     system("cls");
                     backup();
                 }
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -911,7 +976,9 @@ void Asbackup()
             }
             fclose(fabackup);
             fclose(fa);
+            textColor(10);
             printf("Process is completed!\n");
+            textColor(7);
             char exit[10];
             for(;;)
             {
@@ -922,7 +989,9 @@ void Asbackup()
                     system("cls");
                     backup();
                 }
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -978,7 +1047,9 @@ void Sibackup()
             }
             fclose(fsbackup);
             fclose(fs);
+            textColor(10);
             printf("Process is completed!\n");
+            textColor(7);
             char exit[10];
             for(;;)
             {
@@ -989,7 +1060,9 @@ void Sibackup()
                     system("cls");
                     backup();
                 }
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -1045,7 +1118,9 @@ void Clbackup()
             }
             fclose(fcbackup);
             fclose(fc);
+            textColor(10);
             printf("Process is completed!\n");
+            textColor(7);
             char exit[10];
             for(;;)
             {
@@ -1056,7 +1131,9 @@ void Clbackup()
                     system("cls");
                     backup();
                 }
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -1111,7 +1188,9 @@ void Sgbackup()
             }
             fclose(fgbackup);
             fclose(fg);
+            textColor(10);
             printf("Process is completed!\n");
+            textColor(7);
             char exit[10];
             for(;;)
             {
@@ -1122,7 +1201,9 @@ void Sgbackup()
                     system("cls");
                     backup();
                 }
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -1177,7 +1258,9 @@ void Lrbackup()
             }
             fclose(flbackup);
             fclose(fl);
+            textColor(10);
             printf("Process is completed!\n");
+            textColor(7);
             char exit[10];
             for(;;)
             {
@@ -1188,7 +1271,9 @@ void Lrbackup()
                     system("cls");
                     backup();
                 }
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -1202,12 +1287,16 @@ int address_backup(char addr[300])
     {
         if(addr[1] == ':' && addr[2] != '\\')
         {
+            textColor(12);
             printf("Invalid address!\n");
+            textColor(7);
             return 0;
         }
         if(addr[i] == '\\' && addr[i+1] == '\\')
         {
+            textColor(12);
             printf("Invalid address!\n");
+            textColor(7);
         }
         if(addr[i] == ':')
         {
@@ -1220,13 +1309,17 @@ int address_backup(char addr[300])
         int puncta = ispunct(addr[i]);
         if(puncta != 0 && addr[i] != '\\' && addr[i] != ':')
         {
+            textColor(12);
             printf("Invalid address!\n");
+            textColor(7);
             return 0;
         }
     }
     if(ddot > 1 || ddot == 0 || backs == 0)
     {
+        textColor(12);
         printf("Invalid address!\n");
+        textColor(7);
         return 0;
     }
     return 1;
@@ -2119,7 +2212,9 @@ void newDepHead()
             {
                 if(userCmp(Username) == 0)
                 {
+                    textColor(12);
                     printf("This username has been taken!\n");
+                    textColor(7);
                 }
                 else if(userCmp(Username) == 1)
                 {
@@ -2129,7 +2224,9 @@ void newDepHead()
         }
         for(;;)
         {
+            textColor(14);
             printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
+            textColor(7);
             printf("Enter the department head's password : ");
             scanf("%s", Password);
             if(checkPass(Password) == 1)
@@ -2189,7 +2286,9 @@ void DepHeadprint()
                 system("cls");
                 adminPage();
             }
+            textColor(12);
             printf("Invalid input!\n");
+            textColor(7);
         }
     }
     printf("\n--------Academic Staff--------\n");
@@ -2280,7 +2379,9 @@ void newAcStf()
             {
                 if(userCmp(Usernameac) == 0)
                 {
+                    textColor(12);
                     printf("This username has been taken!\n");
+                    textColor(7);
                 }
                 else if(userCmp(Usernameac) == 1)
                 {
@@ -2290,7 +2391,9 @@ void newAcStf()
         }
         for(;;)
         {
+            textColor(14);
             printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
+            textColor(7);
             printf("Enter the academic staff's password : ");
             scanf("%s", Passwordac);
             if(checkPass(Passwordac) == 1)
@@ -2438,7 +2541,9 @@ void AcStaffprint()
             exitt = 0;
             adminPage();
         }
+        textColor(12);
         printf("Invalid input!\n");
+        textColor(7);
     }
 }
 void newFile()
@@ -2521,7 +2626,9 @@ int checkNum(char num[30])
         int check = isdigit(num[i]);
         if(check == 0)
         {
+            textColor(12);
             printf("Invalid input!\n");
+            textColor(7);
             return 0;
         }
         i++;
@@ -2536,7 +2643,9 @@ int checkInput(char char_in[60])
         int inputcheck = isalpha(char_in[i]);
         if(inputcheck == 0)
         {
+            textColor(12);
             printf("Invalid input!\n");
+            textColor(7);
             return 0;
         }
     }
@@ -2570,23 +2679,31 @@ int checkEmail(char inemail[50])
         }
         if(inemail[i] == ' ' || sign > 1 || inemail[0] == '@' || inemail[0] == '.' || inemail[lene-1] == '@' || inemail[lene-1] == '.')
         {
+            textColor(12);
             printf("Email format is incorrect!\n");
+            textColor(7);
             return 0;
         }
         else if(i < lene-1 && ((inemail[i] == '.' && inemail[i+1] == '.') || (inemail[i] == '.' && inemail[i+1] == '@') || (inemail[i] == '@' && inemail[i+1] == '.')))
         {
+            textColor(12);
             printf("Email format is incorrect!\n");
+            textColor(7);
             return 0;
         }
         else if(check != 0 && inemail[i] != '@' && inemail[i] != '.' && inemail[i] != '-' && inemail[i] != '_')
         {
+            textColor(12);
             printf("Email format is incorrect!\n");
+            textColor(7);
             return 0;
         }
     }
     if(sign == 0 || dot == 0 || char_after == 0)
     {
+        textColor(12);
         printf("Email format is incorrect!\n");
+        textColor(7);
         return 0;
     }
     else
@@ -2600,7 +2717,9 @@ int checkDate(char date[15])
     int day, month, year;
     if(date[2] != '-' || date[5] != '-')
     {
-        printf("Your input format is incorrect!\n");
+        textColor(12);
+        printf("Your date format is incorrect!\n");
+        textColor(7);
         return 0;
     }
     while(date[i] != '\0')
@@ -2608,7 +2727,9 @@ int checkDate(char date[15])
         int check = isdigit(date[i]);
         if(check == 0 && date[i] != '-')
         {
+            textColor(12);
             printf("Please enter the date correctly!!\n");
+            textColor(7);
             return 0;
         }
         i++;
@@ -2629,7 +2750,9 @@ int checkDate(char date[15])
     }
     if(day < 1 || day > range || month < 1 || month > 12 || year < 2000)
     {
+        textColor(12);
         printf("Your date is out of range!\n");
+        textColor(7);
         return 0;
     }
     return 1;
@@ -2639,7 +2762,9 @@ int checkIcode(char code[15])
     int lenc = strlen(code);
     if(lenc != 10)
     {
+        textColor(12);
         printf("Invalid input!\n");
+        textColor(7);
         return 0;
     }
     if(checkNum(code) == 0)
@@ -2654,7 +2779,9 @@ int checkPhone(char phone[15])
     int lenp = strlen(phone);
     if(lenp != 11)
     {
+        textColor(12);
         printf("Invalid input!\n");
+        textColor(7);
         return 0;
     }
     if(checkNum(phone) == 0)
@@ -2663,7 +2790,9 @@ int checkPhone(char phone[15])
     }
     if(phone[0] != '0' || phone[1] != '9')
     {
+        textColor(12);
         printf("Invalid input!\n");
+        textColor(7);
         return 0;
     }
     return 1;
@@ -2677,7 +2806,9 @@ int checkPass(char pass[20])
     int addcheck = 0;
     if(lenpass < 8)
     {
+        textColor(12);
         printf("Invalid input!\nLess than 8 characters!\n");
+        textColor(7);
         return 0;
     }
     for(int i = 0; i < lenpass; i++)
@@ -2690,7 +2821,9 @@ int checkPass(char pass[20])
     }
     if(numcheck == 0)
     {
+        textColor(12);
         printf("Invalid input!\nAt least a number!\n");
+        textColor(7);
         return 0;
     }
     for(int i = 0; i < lenpass; i++)
@@ -2703,7 +2836,9 @@ int checkPass(char pass[20])
     }
     if(lowercheck == 0)
     {
+        textColor(12);
         printf("Invalid input!\nAt least a small letter!\n");
+        textColor(7);
         return 0;
     }
     for(int i = 0; i < lenpass; i++)
@@ -2716,7 +2851,9 @@ int checkPass(char pass[20])
     }
     if(uppercheck == 0)
     {
+        textColor(12);
         printf("Invalid input!\nAt least a capital letter!\n");
+        textColor(7);
         return 0;
     }
     for(int i = 0; i < lenpass; i++)
@@ -2728,7 +2865,9 @@ int checkPass(char pass[20])
     }
     if(addcheck != 1)
     {
+        textColor(12);
         printf("Invalid input!\nPassword must contain only one (@)!\n");
+        textColor(7);
         return 0;
     }
     for(int i = 0; i < lenpass; i++)
@@ -2736,7 +2875,9 @@ int checkPass(char pass[20])
         int punct = ispunct(pass[i]);
         if(punct != 0 && pass[i] != '@')
         {
+            textColor(12);
             printf("Invalid character!\n");
+            textColor(7);
             return 0;
         }
     }
@@ -2751,7 +2892,9 @@ int checkGrade(char grade_check[10])
         int gcheck = isdigit(grade_check[i]);
         if(grade_check[0] == '.')
         {
+            textColor(12);
             printf("Invalid input!\n");
+            textColor(7);
             return 0;
         }
         else if(grade_check[i] == '.')
@@ -2759,13 +2902,17 @@ int checkGrade(char grade_check[10])
             dot++;
             if(dot > 1)
             {
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
                 return 0;
             }
         }
         else if(gcheck == 0)
         {
+            textColor(12);
             printf("Invalid input!\n");
+            textColor(7);
             return 0;
         }
         i++;
@@ -2776,7 +2923,9 @@ int passCompare(char pass[20], char pass_a[20])
 {
     if(strcmp(pass,pass_a) != 0)
     {
+        textColor(12);
         printf("Doesn't match!\n");
+        textColor(7);
         return 0;
     }
     return 1;
@@ -2897,7 +3046,9 @@ void departmentLogin()
                             }
                             if(pass_logp == 0)
                             {
+                                textColor(12);
                                 printf("\nPassword is not correct!\n");
+                                textColor(7);
                                 errorcount++;
                                 break;
                             }
@@ -2939,7 +3090,9 @@ void departmentLogin()
         }
         if(pass_logu == 0)
         {
+            textColor(12);
             printf("Username not found!\n");
+            textColor(7);
         }
         else if(pass_logu == 1)
         {
@@ -3059,7 +3212,9 @@ void academicLogin()
                                 }
                                 if(pass_logp == 0)
                                 {
+                                    textColor(12);
                                     printf("\nPassword is not correct!\n");
+                                    textColor(7);
                                     errorcount++;
                                     break;
                                 }
@@ -3102,7 +3257,9 @@ void academicLogin()
         }
         if(pass_logu == 0)
         {
+            textColor(12);
             printf("Username not found!\n");
+            textColor(7);
         }
         else if(pass_logu == 1)
         {
@@ -3198,7 +3355,9 @@ void newCourse()
                 sscanf(ccredit, "%d", &cnum);
                 if(cnum > 3 || cnum <= 0)
                 {
+                    textColor(12);
                     printf("Invalid input\n");
+                    textColor(7);
                 }
                 else
                 {
@@ -3212,7 +3371,9 @@ void newCourse()
             scanf("%s", ctype);
             if(strcmp(ctype,"Theory") != 0 && strcmp(ctype,"Practical") != 0 && strcmp(ctype,"Laboratory") != 0 && strcmp(ctype,"Workshop") != 0)
             {
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
             else
             {
@@ -3359,7 +3520,9 @@ void newGrade()
                     }
                     else
                     {
+                        textColor(14);
                         printf("Student not found!\n");
+                        textColor(7);
                     }
                 }
             }
@@ -3394,7 +3557,9 @@ void newGrade()
                 }
                 else
                 {
+                    textColor(14);
                     printf("Course code not found!\n");
+                    textColor(7);
                 }
             }
         }
@@ -3407,7 +3572,9 @@ void newGrade()
                 sscanf(gpa, "%f", &gpa_num);
                 if(gpa_num > 20.00)
                 {
+                    textColor(12);
                     printf("Invalid input!\n");
+                    textColor(7);
                 }
                 else
                 {
@@ -3546,7 +3713,9 @@ void editGrade()
                                 sscanf(ngpa, "%f", &ngpa_num);
                                 if(ngpa_num > 20.00)
                                 {
+                                    textColor(12);
                                     printf("Invalid input!\n");
+                                    textColor(7);
                                 }
                                 else
                                 {
@@ -3568,7 +3737,9 @@ void editGrade()
             else if(passe == 1)
             {
                 donee = 2;
+                textColor(14);
                 printf("Course code not found!\n");
+                textColor(7);
             }
             else if(passe == 2)
             {
@@ -3578,7 +3749,9 @@ void editGrade()
         }
         if(donee == 0)
         {
+            textColor(14);
             printf("Student number not found!\n");
+            textColor(7);
         }
         else if(donee == 1)
         {
@@ -3714,7 +3887,9 @@ void editCname()
             }
             else
             {
+                textColor(14);
                 printf("Course code not found!\n");
+                textColor(7);
             }
         }
         system("cls");
@@ -3773,7 +3948,9 @@ void editCnumber()
                             sscanf(ecrnum, "%d", &ecrnum_n);
                             if(ecrnum_n > 3 || ecrnum_n <= 0)
                             {
+                                textColor(12);
                                 printf("Invalid input!\n");
+                                textColor(7);
                             }
                             else
                             {
@@ -3797,7 +3974,9 @@ void editCnumber()
             }
             else
             {
+                textColor(14);
                 printf("Course code not found!\n");
+                textColor(7);
             }
         }
         system("cls");
@@ -3852,7 +4031,9 @@ void editCtype()
                         scanf("%s", ectype);
                         if(strcmp(ectype,"Theory") != 0 && strcmp(ectype,"Practical") != 0 && strcmp(ectype,"Laboratory") != 0 && strcmp(ectype,"Workshop") != 0)
                         {
+                            textColor(12);
                             printf("Invalid input!\n");
+                            textColor(7);
                         }
                         else
                         {
@@ -3875,7 +4056,9 @@ void editCtype()
             }
             else
             {
+                textColor(14);
                 printf("Course code not found!\n");
+                textColor(7);
             }
         }
         system("cls");
@@ -3938,25 +4121,33 @@ void delCourse()
                 sscanf(delcourse, "%d", &delcourse_num);
                 if(deletec->course_code == delcourse_num)
                 {
-                    if(strcmp(deletec->status,"Not-Active") == 0)
+                    found++;
+                    if(selectionCheck() == 1)
                     {
-                        printf("\nThis course has been deleted before!\n");
-                        found++;
-                    }
-                    else
-                    {
-                        strcpy(deletec->status,"Not-Active");
-                        found++;
-                        newCoursefile();
-                        printf("\nDONE!\n");
-                        break;
+                        if(strcmp(deletec->status,"Not-Active") == 0)
+                        {
+                            textColor(14);
+                            printf("\nThis course has been deleted before!\n");
+                            textColor(7);
+                        }
+                        else
+                        {
+                            strcpy(deletec->status,"Not-Active");
+                            newCoursefile();
+                            textColor(10);
+                            printf("\nDONE!\n");
+                            textColor(7);
+                            break;
+                        }
                     }
                 }
                 deletec = deletec->next;
             }
             if(found == 0)
             {
+                textColor(14);
                 printf("\nCourse not found!\n");
+                textColor(7);
             }
             char exitd[10];
             for(;;)
@@ -3975,7 +4166,9 @@ void delCourse()
                 }
                 else
                 {
+                    textColor(12);
                     printf("Invalid input!\n");
+                    textColor(7);
                 }
             }
         }
@@ -4044,7 +4237,9 @@ void reportdl()
                     studentgpa = cal_gpas(search_stdnum);
                     if(studentgpa < 0.0)
                     {
+                        textColor(12);
                         printf("\n\nNo grades have been found for this student!\n\n");
+                        textColor(7);
                     }
                     else
                     {
@@ -4053,7 +4248,9 @@ void reportdl()
                 }
                 else if(numCmp(search_stdnum) == 1)
                 {
+                    textColor(14);
                     printf("\n\nStudent number not found!\n\n");
+                    textColor(7);
                 }
             }
             char exitd[10];
@@ -4070,6 +4267,12 @@ void reportdl()
                 {
                     system("cls");
                     break;
+                }
+                else
+                {
+                    textColor(12);
+                    printf("Invalid input!\n");
+                    textColor(7);
                 }
             }
         }
@@ -4101,7 +4304,9 @@ void reportdl()
                 coursegpa = cal_gpac(course_n);
                 if(coursegpa < 0.0)
                 {
+                    textColor(14);
                     printf("\n\nNo grades have been found for this course!\n\n");
+                    textColor(7);
                 }
                 else
                 {
@@ -4110,7 +4315,9 @@ void reportdl()
             }
             else if(found == 0)
             {
+                textColor(14);
                 printf("\n\nCourse not found!\n\n");
+                textColor(7);
             }
             char exitd[10];
             for(;;)
@@ -4129,7 +4336,9 @@ void reportdl()
                 }
                 else
                 {
+                    textColor(12);
                     printf("Invalid input!\n");
+                    textColor(7);
                 }
             }
         }
@@ -4205,7 +4414,9 @@ void spe_student()
                 }
                 else if(founds == 0)
                 {
+                    textColor(14);
                     printf("\nStudent not found!\n");
+                    textColor(7);
                 }
             }
             char exitd[10];
@@ -4234,7 +4445,9 @@ void spe_student()
                 }
                 else
                 {
+                    textColor(12);
                     printf("Invalid input!\n");
+                    textColor(7);
                 }
             }
         }
@@ -4289,7 +4502,9 @@ void all_student()
             system("cls");
             return reportdl();
         }
+        textColor(12);
         printf("Invalid input!\n");
+        textColor(7);
     }
 }
 void all_course()
@@ -4328,7 +4543,9 @@ void all_course()
                 system("cls");
                 return reportdl();
             }
+            textColor(12);
             printf("Invalid input!\n");
+            textColor(7);
         }
     }
 }
@@ -4371,7 +4588,9 @@ void del_course()
                 system("cls");
                 return reportdl();
             }
+            textColor(12);
             printf("Invalid input!\n");
+            textColor(7);
         }
     }
 }
@@ -4414,7 +4633,9 @@ void acv_course()
                 system("cls");
                 return reportdl();
             }
+            textColor(12);
             printf("Invalid input!\n");
+            textColor(7);
         }
     }
 }
@@ -4477,7 +4698,9 @@ void st_grades()
             }
             else if(founds == 0)
             {
+                textColor(14);
                 printf("\nStudent not found!\n");
+                textColor(7);
             }
         }
         char exitd[10];
@@ -4497,7 +4720,9 @@ void st_grades()
             }
             else
             {
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -4568,7 +4793,9 @@ void co_grades()
         }
         else if(founds == 0)
         {
+            textColor(14);
             printf("\nCourse not found!\n");
+            textColor(7);
         }
         char exitd[10];
         for(;;)
@@ -4587,7 +4814,9 @@ void co_grades()
             }
             else
             {
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -4830,7 +5059,9 @@ void studentpass()
         }
         if(codefound == 0)
         {
+            textColor(14);
             printf("\nCourse not found!\n\n");
+            textColor(7);
         }
         else if(passchk == 2)
         {
@@ -4857,7 +5088,9 @@ void studentpass()
             }
             else
             {
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -4913,7 +5146,9 @@ void studentnotpass()
         }
         if(codefound == 0)
         {
+            textColor(14);
             printf("\nCourse not found!\n\n");
+            textColor(7);
         }
         else if(passchk == 2)
         {
@@ -4940,7 +5175,9 @@ void studentnotpass()
             }
             else
             {
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -4980,7 +5217,9 @@ void qualified()
             system("cls");
             return adminPage();
         }
+        textColor(12);
         printf("Invalid input!\n");
+        textColor(7);
     }
 }
 void qualifiedc()
@@ -5038,7 +5277,9 @@ void qualifiedc()
         }
         if(codech == 0)
         {
+            textColor(14);
             printf("\nCourse not found!\n\n");
+            textColor(7);
         }
         else if(stch == 0)
         {
@@ -5065,7 +5306,9 @@ void qualifiedc()
             }
             else
             {
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -5135,7 +5378,9 @@ void dsettingPhone()
             }
             if(changed == 1)
             {
+                textColor(10);
                 printf("\nDONE!\n\n");
+                textColor(7);
                 printf("Returning to setting page...");
                 Sleep(3000);
                 system("cls");
@@ -5182,7 +5427,9 @@ void dsettingEmail()
             }
             if(changed == 1)
             {
+                textColor(10);
                 printf("\nDONE!\n\n");
+                textColor(7);
                 printf("Returning to setting page...");
                 Sleep(3000);
                 system("cls");
@@ -5205,6 +5452,7 @@ void dsettingPassword()
         {
             int changed = 0;
             char newpass[15];
+            char newpassaccept[15];
             cur_password = gl_rdh;
             while(cur_password != NULL)
             {
@@ -5217,10 +5465,21 @@ void dsettingPassword()
             }
             for(;;)
             {
+                textColor(14);
                 printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
+                textColor(7);
                 printf("Enter the department head's password : ");
                 scanf("%s", newpass);
                 if(checkPass(newpass) == 1)
+                {
+                    break;
+                }
+            }
+            for(;;)
+            {
+                printf("Enter the password again : ");
+                scanf("%s", newpassaccept);
+                if(passCompare(newpass,newpassaccept) == 1)
                 {
                     changed = 1;
                     strcpy(cur_password->password,newpass);
@@ -5230,7 +5489,9 @@ void dsettingPassword()
             }
             if(changed == 1)
             {
+                textColor(10);
                 printf("\nDONE!\n\n");
+                textColor(7);
                 printf("Returning to setting page...");
                 Sleep(3000);
                 system("cls");
@@ -5304,7 +5565,9 @@ void asettingPhone()
             }
             if(changed == 1)
             {
+                textColor(10);
                 printf("\nDONE!\n\n");
+                textColor(7);
                 printf("Returning to setting page...");
                 Sleep(3000);
                 system("cls");
@@ -5351,7 +5614,9 @@ void asettingEmail()
             }
             if(changed == 1)
             {
+                textColor(10);
                 printf("\nDONE!\n\n");
+                textColor(7);
                 printf("Returning to setting page...");
                 Sleep(3000);
                 system("cls");
@@ -5374,6 +5639,7 @@ void asettingPassword()
         {
             int changed = 0;
             char newpassa[15];
+            char newpassaccept[15];
             cur_passworda = gl_ras;
             while(cur_passworda != NULL)
             {
@@ -5386,10 +5652,21 @@ void asettingPassword()
             }
             for(;;)
             {
+                textColor(14);
                 printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
-                printf("Enter the department head's password : ");
+                textColor(7);
+                printf("Enter the academic staff's password : ");
                 scanf("%s", newpassa);
                 if(checkPass(newpassa) == 1)
+                {
+                    break;
+                }
+            }
+            for(;;)
+            {
+                printf("Enter the password again : ");
+                scanf("%s", newpassaccept);
+                if(passCompare(newpassa,newpassaccept) == 1)
                 {
                     changed = 1;
                     strcpy(cur_passworda->password,newpassa);
@@ -5399,7 +5676,9 @@ void asettingPassword()
             }
             if(changed == 1)
             {
+                textColor(10);
                 printf("\nDONE!\n\n");
+                textColor(7);
                 printf("Returning to setting page...");
                 Sleep(3000);
                 system("cls");
@@ -5489,7 +5768,9 @@ void spe_course()
         }
         if(foundc == 0)
         {
+            textColor(14);
             printf("\nCourse not found!\n\n");
+            textColor(7);
         }
         else if(founds == 0)
         {
@@ -5512,7 +5793,9 @@ void spe_course()
             }
             else
             {
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -5565,7 +5848,9 @@ void spe_city()
                 }
                 else
                 {
+                    textColor(12);
                     printf("Invalid input!\n");
+                    textColor(7);
                 }
             }
         }
@@ -5609,7 +5894,9 @@ void spe_date()
             endcheck = change_date(enddate);
             if(endcheck < startdaten)
             {
+                textColor(12);
                 printf("Invalid input!\nPlease enter your date carefully!\n");
+                textColor(7);
             }
             else
             {
@@ -5653,7 +5940,9 @@ void spe_date()
             }
             else
             {
+                textColor(12);
                 printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -5747,7 +6036,9 @@ void newStIn()
             {
                 if(numCmp(student_numbers) == 0)
                 {
+                    textColor(12);
                     printf("This student number has been taken!\n");
+                    textColor(7);
                 }
                 else if(numCmp(student_numbers) == 1)
                 {
@@ -5943,7 +6234,9 @@ void editFields()
                         {
                             strcpy(efield->study_field,new_field);
                             newStudentfile();
+                            textColor(10);
                             printf("\nDONE!\n");
+                            textColor(7);
                             break;
                         }
                     }
@@ -5951,7 +6244,9 @@ void editFields()
             }
             if(done == 0)
             {
+                textColor(14);
                 printf("\nStudent not found!\n");
+                textColor(7);
             }
             char exitd[10];
             for(;;)
@@ -5970,7 +6265,9 @@ void editFields()
                 }
                 else
                 {
+                    textColor(12);
                     printf("Invalid input!\n");
+                    textColor(7);
                 }
             }
         }
@@ -6016,7 +6313,9 @@ void editPhones()
                         {
                             strcpy(ephones->phone_number,new_phonen);
                             newStudentfile();
+                            textColor(10);
                             printf("\nDONE!\n");
+                            textColor(7);
                             break;
                         }
                     }
@@ -6024,7 +6323,9 @@ void editPhones()
             }
             if(done == 0)
             {
+                textColor(14);
                 printf("\nStudent not found!\n");
+                textColor(7);
             }
             char exitd[10];
             for(;;)
@@ -6043,7 +6344,9 @@ void editPhones()
                 }
                 else
                 {
+                    textColor(12);
                     printf("Invalid input!\n");
+                    textColor(7);
                 }
             }
         }
@@ -6089,7 +6392,9 @@ void editEmail()
                         {
                             strcpy(eemail->email,new_email);
                             newStudentfile();
+                            textColor(10);
                             printf("\nDONE!\n");
+                            textColor(7);
                             break;
                         }
                     }
@@ -6097,7 +6402,9 @@ void editEmail()
             }
             if(done == 0)
             {
+                textColor(14);
                 printf("\nStudent not found!\n");
+                textColor(7);
             }
             char exitd[10];
             for(;;)
@@ -6116,7 +6423,9 @@ void editEmail()
                 }
                 else
                 {
+                    textColor(12);
                     printf("Invalid input!\n");
+                    textColor(7);
                 }
             }
         }
@@ -6200,4 +6509,8 @@ int numCmp(char std_num[15])
         fclose(si);
         return 1;
     }
+}
+void textColor(int color_num)
+{
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE),color_num);
 }
