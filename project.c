@@ -83,6 +83,7 @@ struct LoginReport *prlr;
 struct LoginReport *gl_lr;
 
 int Free = 0;
+int countcode = 0;
 int exitt = 0;
 char USER[60];
 int ccode = 1000;
@@ -90,6 +91,7 @@ int show_gpa = 0;
 int replist = 0;
 char STATUSLOG[15];
 char TIMEG[20];
+char CURRENT_DATE[20];
 
 void startMenu();
 void adminLogin();
@@ -193,6 +195,8 @@ int numCmp(char std_num[15]);
 
 void main()
 {
+    time_t currentd = time(NULL);
+    strftime(CURRENT_DATE, sizeof(CURRENT_DATE), "%Y-%m-%d", localtime(&currentd));
     startMenu();
 }
 
@@ -317,6 +321,8 @@ void adminLogin()
 }
 void adminPage()
 {
+    printf("Date : %s\n",CURRENT_DATE);
+    printf("=================\n\n");
     printf("------Admin Page------\n\n\n");
     printf("1. New Department Head\n2. New Academic Staff\n3. List of users\n4. Delete a user\n5. Reports\n6. BackUp\n7. Log out\n\n");
 
@@ -554,13 +560,13 @@ void logprint()
     char exit[10];
     for(;;)
     {
-        printf("\nFor return to Admin page type (exit) : ");
+        printf("\nFor return to log page type (exit) : ");
         scanf("%s", exit);
         if(strcmp(exit,"exit") == 0)
         {
             system("cls");
             exitt = 0;
-            adminPage();
+            reportlpage();
         }
         printf("Invalid input!\n");
     }
@@ -810,6 +816,11 @@ void Dhbackup()
             }
         }
         FILE *fdbackup;
+        char cattime[20];
+        time_t cat = time(NULL);
+        strftime(cattime, sizeof(cattime), "%d-%m-%Y", localtime(&cat));
+        strcat(address,"DepartemantHeadbackup_");
+        strcat(address,cattime);
         strcat(address,".txt");
         fdbackup = fopen(address, "w");
         if(fdbackup == NULL)
@@ -871,6 +882,11 @@ void Asbackup()
             }
         }
         FILE *fabackup;
+        char cattime[20];
+        time_t cat = time(NULL);
+        strftime(cattime, sizeof(cattime), "%d-%m-%Y", localtime(&cat));
+        strcat(address,"AcademicStaffbackup_");
+        strcat(address,cattime);
         strcat(address,".txt");
         fabackup = fopen(address, "w");
         if(fabackup == NULL)
@@ -933,6 +949,11 @@ void Sibackup()
             }
         }
         FILE *fsbackup;
+        char cattime[20];
+        time_t cat = time(NULL);
+        strftime(cattime, sizeof(cattime), "%d-%m-%Y", localtime(&cat));
+        strcat(address,"StudentInfobackup_");
+        strcat(address,cattime);
         strcat(address,".txt");
         fsbackup = fopen(address, "w");
         if(fsbackup == NULL)
@@ -995,6 +1016,11 @@ void Clbackup()
             }
         }
         FILE *fcbackup;
+        char cattime[20];
+        time_t cat = time(NULL);
+        strftime(cattime, sizeof(cattime), "%d-%m-%Y", localtime(&cat));
+        strcat(address,"CourseListbackup_");
+        strcat(address,cattime);
         strcat(address,".txt");
         fcbackup = fopen(address, "w");
         if(fcbackup == NULL)
@@ -1057,6 +1083,11 @@ void Sgbackup()
             }
         }
         FILE *fgbackup;
+        char cattime[20];
+        time_t cat = time(NULL);
+        strftime(cattime, sizeof(cattime), "%d-%m-%Y", localtime(&cat));
+        strcat(address,"StudentGradebackup_");
+        strcat(address,cattime);
         strcat(address,".txt");
         fgbackup = fopen(address, "w");
         if(fgbackup == NULL)
@@ -1118,6 +1149,11 @@ void Lrbackup()
             }
         }
         FILE *flbackup;
+        char cattime[20];
+        time_t cat = time(NULL);
+        strftime(cattime, sizeof(cattime), "%d-%m-%Y", localtime(&cat));
+        strcat(address,"LoginReportbackup_");
+        strcat(address,cattime);
         strcat(address,".txt");
         flbackup = fopen(address, "w");
         if(flbackup == NULL)
@@ -1169,7 +1205,7 @@ int address_backup(char addr[300])
             printf("Invalid address!\n");
             return 0;
         }
-        if(addr[i] == '\\' && addr[i+1] == '\\' && addr[i+2] == '\\')
+        if(addr[i] == '\\' && addr[i+1] == '\\')
         {
             printf("Invalid address!\n");
         }
@@ -1549,31 +1585,65 @@ void rdCe()
                 fscanf(read, "%d", &new_lr->course_code);
                 fscanf(read, "%s", new_lr->status);
 
-                for(;;)
+                if(countcode == 0)
                 {
-                    if(feof(read) != 0)
+                    countcode = 1;
+                    for(;;)
                     {
-                        oldr->next = NULL;
-                        break;
-                    }
-                    else
-                    {
-                        ccode++;
-                        oldr = new_lr;
-                        new_lr = malloc(sizeof(struct CourseList));
-                        if(new_lr == NULL)
+                        if(feof(read) != 0)
                         {
-                            printf("Memory not allocated!");
+                            oldr->next = NULL;
+                            break;
                         }
                         else
                         {
-                            tempr->next = new_lr;
-                            tempr = new_lr;
-                            fscanf(read, "%s", new_lr->course_name);
-                            fscanf(read, "%s", new_lr->credit_num);
-                            fscanf(read, "%s", new_lr->course_type);
-                            fscanf(read, "%d", &new_lr->course_code);
-                            fscanf(read, "%s", new_lr->status);
+                            ccode++;
+                            oldr = new_lr;
+                            new_lr = malloc(sizeof(struct CourseList));
+                            if(new_lr == NULL)
+                            {
+                                printf("Memory not allocated!");
+                            }
+                            else
+                            {
+                                tempr->next = new_lr;
+                                tempr = new_lr;
+                                fscanf(read, "%s", new_lr->course_name);
+                                fscanf(read, "%s", new_lr->credit_num);
+                                fscanf(read, "%s", new_lr->course_type);
+                                fscanf(read, "%d", &new_lr->course_code);
+                                fscanf(read, "%s", new_lr->status);
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    for(;;)
+                    {
+                        if(feof(read) != 0)
+                        {
+                            oldr->next = NULL;
+                            break;
+                        }
+                        else
+                        {
+                            oldr = new_lr;
+                            new_lr = malloc(sizeof(struct CourseList));
+                            if(new_lr == NULL)
+                            {
+                                printf("Memory not allocated!");
+                            }
+                            else
+                            {
+                                tempr->next = new_lr;
+                                tempr = new_lr;
+                                fscanf(read, "%s", new_lr->course_name);
+                                fscanf(read, "%s", new_lr->credit_num);
+                                fscanf(read, "%s", new_lr->course_type);
+                                fscanf(read, "%d", &new_lr->course_code);
+                                fscanf(read, "%s", new_lr->status);
+                            }
                         }
                     }
                 }
@@ -1978,6 +2048,8 @@ void newDepHead()
             scanf("%s", Name);
             if(checkInput(Name) == 1)
             {
+                strlwr(Name);
+                Name[0] = toupper(Name[0]);
                 break;
             }
         }
@@ -1987,6 +2059,8 @@ void newDepHead()
             scanf("%s", Family);
             if(checkInput(Family) == 1)
             {
+                strlwr(Family);
+                Family[0] = toupper(Family[0]);
                 break;
             }
         }
@@ -2005,6 +2079,8 @@ void newDepHead()
             scanf("%s", Group_name);
             if(checkInput(Group_name) == 1)
             {
+                strlwr(Group_name);
+                Group_name[0] = toupper(Group_name[0]);
                 break;
             }
         }
@@ -2144,6 +2220,8 @@ void newAcStf()
             scanf("%s", Nameac);
             if(checkInput(Nameac) == 1)
             {
+                strlwr(Nameac);
+                Nameac[0] = toupper(Nameac[0]);
                 break;
             }
         }
@@ -2153,6 +2231,8 @@ void newAcStf()
             scanf("%s", Familyac);
             if(checkInput(Familyac) == 1)
             {
+                strlwr(Familyac);
+                Familyac[0] = toupper(Familyac[0]);
                 break;
             }
         }
@@ -2875,7 +2955,9 @@ void departmentLogin()
 }
 void departmentPage()
 {
-    printf("----USER : %s\n\n", USER);
+    printf("Date : %s\n",CURRENT_DATE);
+    printf("USER : %s\n", USER);
+    printf("=================\n\n");
     printf("------Department Head Page------\n\n\n");
     printf("1. Register a new course\n2. Enter student's grade\n3. Edit student's grade\n4. Edit course information\n5. Delete course information\n6. Reports\n7. Setting\n8. Log out\n\n");
 
@@ -3040,7 +3122,9 @@ void academicLogin()
 }
 void academicPage()
 {
-    printf("----USER : %s\n\n", USER);
+    printf("Date : %s\n",CURRENT_DATE);
+    printf("USER : %s\n", USER);
+    printf("=================\n\n");
     printf("------Academic Staff Page------\n\n\n");
     printf("1. New student\n2. Edit student info\n3. Register grade\n4. Reports\n5. Setting\n6. Log out\n\n");
 
@@ -3099,6 +3183,8 @@ void newCourse()
             scanf("%s", cname);
             if(checkInput(cname) == 1)
             {
+                strlwr(cname);
+                cname[0] = toupper(cname[0]);
                 break;
             }
         }
@@ -3139,6 +3225,7 @@ void newCourse()
         fprintf(ncourse, "%d\n", ccode);
         fprintf(ncourse, "%s\n", "Active");
         fclose(ncourse);
+        ccode++;
         system("cls");
         strCse();
     }
@@ -3192,7 +3279,6 @@ void strCse()
                 }
                 else
                 {
-                    ccode++;
                     old = new_l;
                     new_l = malloc(sizeof(struct CourseList));
                     if(new_l == NULL)
@@ -3436,75 +3522,67 @@ void editGrade()
         int donee = 0;
         printf("Enter the student number : ");
         scanf("%s", stdnum);
-        chid = malloc(sizeof(struct StudentGrade));
-        if(chid == NULL)
+        chid = gl_sg;
+        while(chid != NULL)
         {
-            printf("Memory not allocated!");
-        }
-        else
-        {
-            chid = gl_sg;
-            while(chid != NULL)
+            int passe = 0;
+            if(strcmp(stdnum,chid->student_number) == 0)
             {
-                int passe = 0;
-                if(strcmp(stdnum,chid->student_number) == 0)
+                passe = 1;
+                printf("Enter the course number : ");
+                scanf("%s", ecode);
+                while(chid != NULL)
                 {
-                    passe = 1;
-                    printf("Enter the course number : ");
-                    scanf("%s", ecode);
-                    while(chid != NULL)
+                    sscanf(ecode, "%d", &ecode_num);
+                    if(ecode_num == chid->course_code)
                     {
-                        sscanf(ecode, "%d", &ecode_num);
-                        if(ecode_num == chid->course_code)
+                        passe = 2;
+                        for(;;)
                         {
-                            passe = 2;
-                            for(;;)
+                            printf("Enter the grade : ");
+                            scanf("%s", ngpa);
+                            if(checkGrade(ngpa) == 1)
                             {
-                                printf("Enter the grade : ");
-                                scanf("%s", ngpa);
-                                if(checkGrade(ngpa) == 1)
+                                sscanf(ngpa, "%f", &ngpa_num);
+                                if(ngpa_num > 20.00)
                                 {
-                                    sscanf(ngpa, "%f", &ngpa_num);
-                                    if(ngpa_num > 20.00)
-                                    {
-                                        printf("Invalid input!\n");
-                                    }
-                                    else
-                                    {
-                                        break;
-                                    }
+                                    printf("Invalid input!\n");
+                                }
+                                else
+                                {
+                                    break;
                                 }
                             }
-                            strcpy(chid->grade,ngpa);
-                            newGradefile();
-                            break;
                         }
-                        chid = chid->next;
+                        strcpy(chid->grade,ngpa);
+                        newGradefile();
+                        break;
                     }
-                }
-                if(passe == 0 && chid != NULL)
-                {
                     chid = chid->next;
                 }
-                else if(passe == 1)
-                {
-                    donee = 2;
-                    printf("Course code not found!\n");
-                }
-                else if(passe == 2)
-                {
-                    donee = 1;
-                    break;
-                }
             }
-            if(donee == 0)
+            if(passe == 0 && chid != NULL)
             {
-                printf("Student number not found!\n");
+                chid = chid->next;
             }
-            else if(donee == 1)
+            else if(passe == 1)
             {
+                donee = 2;
+                printf("Course code not found!\n");
+            }
+            else if(passe == 2)
+            {
+                donee = 1;
                 break;
             }
+        }
+        if(donee == 0)
+        {
+            printf("Student number not found!\n");
+        }
+        else if(donee == 1)
+        {
+            break;
         }
     }
     system("cls");
@@ -3545,7 +3623,7 @@ void newGradefile()
 void editCoursepage()
 {
     printf("------Edit Course------\n\n\n");
-    printf("1. Course name\n2. Credit number\n3. Course type4. Exit\n\n");
+    printf("1. Course name\n2. Credit number\n3. Course type\n4. Exit\n\n");
 
     int edit_course_choice = numberChoice(4);
     if(edit_course_choice == 1)
@@ -5605,6 +5683,8 @@ void newStIn()
             scanf("%s", names);
             if(checkInput(names) == 1)
             {
+                strlwr(names);
+                names[0] = toupper(names[0]);
                 break;
             }
         }
@@ -5614,6 +5694,8 @@ void newStIn()
             scanf("%s", familys);
             if(checkInput(familys) == 1)
             {
+                strlwr(familys);
+                familys[0] = toupper(familys[0]);
                 break;
             }
         }
@@ -5642,11 +5724,8 @@ void newStIn()
             if(checkInput(birth_citys) == 1)
             {
                 strlwr(birth_citys);
-                if(isalpha(birth_citys[0]) == 1)
-                {
-                    birth_citys[0] = toupper(birth_citys[0]);
-                    break;
-                }
+                birth_citys[0] = toupper(birth_citys[0]);
+                break;
             }
         }
         for(;;)
@@ -5655,6 +5734,8 @@ void newStIn()
             scanf("%s", study_fields);
             if(checkInput(study_fields) == 1)
             {
+                strlwr(study_fields);
+                study_fields[0] = toupper(study_fields[0]);
                 break;
             }
         }
