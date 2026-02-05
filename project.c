@@ -92,11 +92,14 @@ int replist = 0;
 char STATUSLOG[15];
 char TIMEG[20];
 char CURRENT_DATE[20];
+int background = 0;
 
 void startMenu();
+void themeSelect();
 void adminLogin();
 void adminPage();
 void userList();
+int selectionCheck();
 void delUser();
 void reportl();
 void reportlpage();
@@ -211,9 +214,9 @@ void startMenu()
     rdLr();
     printf("------Student Information Manager (SIM)------\n\n\n");
     printf("LOGIN :\n");
-    printf("1. Admin\n2. Department Head\n3. Academic Staff\n4. Exit\n\n");
+    printf("1. Admin\n2. Department Head\n3. Academic Staff\n4. Theme\n5. Exit\n\n");
 
-    int login_choice_num = numberChoice(4);
+    int login_choice_num = numberChoice(5);
     if(login_choice_num == 1)
     {
         system("cls");
@@ -230,6 +233,23 @@ void startMenu()
         academicLogin();
     }
     else if(login_choice_num == 4)
+    {
+        if(background == 0)
+        {
+            background = 1;
+            system("color F0");
+            system("cls");
+            startMenu();
+        }
+        else if(background == 1)
+        {
+            background = 0;
+            system("color 07");
+            system("cls");
+            startMenu();
+        }
+    }
+    else if(login_choice_num == 5)
     {
         Free = 1;
         rdDh();
@@ -6512,5 +6532,18 @@ int numCmp(char std_num[15])
 }
 void textColor(int color_num)
 {
-    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE),color_num);
+    if(background == 1 && color_num == 7)
+    {
+        color_num = 0;
+    }
+    int bg;
+    if(background == 0)
+    {
+        bg = 0;
+    }
+    else if(background == 1)
+    {
+        bg = 15;
+    }
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), (bg << 4) | color_num);
 }
