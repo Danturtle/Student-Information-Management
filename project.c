@@ -201,6 +201,21 @@ void main()
 {
     time_t currentd = time(NULL);
     strftime(CURRENT_DATE, sizeof(CURRENT_DATE), "%Y-%m-%d", localtime(&currentd));
+    printf("\n\n\n\n");
+    int space = 82;
+    for(int i = 0; i < space; i++)
+    {
+        printf(" ");
+    }
+    printf("WELCOME!\n");
+    int spacen = 70;
+    for(int i = 0; i < spacen; i++)
+    {
+        printf(" ");
+    }
+    printf("Press any button to continue....");
+    getch();
+    system("cls");
     startMenu();
 }
 
@@ -252,13 +267,17 @@ void startMenu()
     else if(login_choice_num == 5)
     {
         Free = 1;
+        int spacee = 70;
+        system("cls");
+        printf("\n\n\n\n");
+        for(int i = 0; i < spacee; i++)
+        {
+            printf(" ");
+        }
+        printf("Thank you for using this program.");
+        Sleep(3000);
         rdDh();
-        rdAs();
-        rdSi();
-        rdSg();
-        rdCe();
-        rdLr();
-        strStd();
+        exit(0);
     }
 }
 void adminLogin()
@@ -451,8 +470,8 @@ int selectionCheck()
     for(;;)
     {
         char selection[20];
-        textColor(14);
-        printf("Are you sure(Yes or No)? ");
+        textColor(6);
+        printf("\nAre you sure(Yes or No)? ");
         textColor(7);
         scanf("%s", selection);
         if(checkInput(selection) == 1)
@@ -480,73 +499,65 @@ void delUser()
 {
     struct AcademicStaff *deleteus;
     char userdelete[60];
-    deleteus = malloc(sizeof(struct AcademicStaff));
-    if(deleteus == NULL)
+    for(;;)
     {
-        printf("Memory not allocated!");
-    }
-    else
-    {
-        for(;;)
+        printf("--------Delete an Academic Staff--------\n");
+        int found = 0;
+        printf("Enter the academic staff username : ");
+        scanf("%s", userdelete);
+        deleteus = gl_ras;
+        while(deleteus != NULL)
         {
-            printf("--------Delete an Academic Staff--------\n");
-            int found = 0;
-            printf("Enter the academic staff username : ");
-            scanf("%s", userdelete);
-            deleteus = gl_ras;
-            while(deleteus != NULL)
+            if(strcmp(deleteus->username,userdelete) == 0)
             {
-                if(strcmp(deleteus->username,userdelete) == 0)
+                found++;
+                if(selectionCheck() == 1)
                 {
-                    found++;
-                    if(selectionCheck() == 1)
+                    if(strcmp(deleteus->status,"Fired") == 0)
                     {
-                        if(strcmp(deleteus->status,"Fired") == 0)
-                        {
-                            textColor(14);
-                            printf("This user has been fired before!\n");
-                            textColor(7);
-                        }
-                        else
-                        {
-                            strcpy(deleteus->status,"Fired");
-                            newFile();
-                            textColor(10);
-                            printf("\nDONE!\n");
-                            textColor(7);
-                            break;
-                        }
+                        textColor(6);
+                        printf("This user has been fired before!\n");
+                        textColor(7);
+                    }
+                    else
+                    {
+                        strcpy(deleteus->status,"Fired");
+                        newFile();
+                        textColor(10);
+                        printf("\nDONE!\n");
+                        textColor(7);
+                        break;
                     }
                 }
-                deleteus = deleteus->next;
             }
-            if(found == 0)
+            deleteus = deleteus->next;
+        }
+        if(found == 0)
+        {
+            textColor(6);
+            printf("\nUsername not found!\n");
+            textColor(7);
+        }
+        char exitd[10];
+        for(;;)
+        {
+            printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
             {
-                textColor(14);
-                printf("\nUsername not found!\n");
+                system("cls");
+                adminPage();
+            }
+            else if(strcmp(exitd,"again") == 0)
+            {
+                system("cls");
+                break;
+            }
+            else
+            {
+                textColor(12);
+                printf("Invalid input!\n");
                 textColor(7);
-            }
-            char exitd[10];
-            for(;;)
-            {
-                printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
-                scanf("%s", exitd);
-                if(strcmp(exitd,"exit") == 0)
-                {
-                    system("cls");
-                    adminPage();
-                }
-                else if(strcmp(exitd,"again") == 0)
-                {
-                    system("cls");
-                    break;
-                }
-                else
-                {
-                    textColor(12);
-                    printf("Invalid input!\n");
-                    textColor(7);
-                }
             }
         }
     }
@@ -793,45 +804,37 @@ void firedUser()
 {
     int fired_num = 0;
     struct AcademicStaff *fired;
-    fired = malloc(sizeof(struct AcademicStaff));
-    if(fired == NULL)
+    fired = gl_ras;
+    printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+    printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s | %-9s |\n","Name","Family","Register Date","Degree","Phone number","Email","Username","Password","Status");
+    printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+    while(fired != NULL)
     {
-        printf("Memory not allocated!");
+        if(strcmp(fired->status,"Fired") == 0)
+        {
+            fired_num++;
+            printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s | %-9s |\n", fired->name, fired->family, fired->register_date, fired->degree, fired->phone_num, fired->email, fired->username, fired->password, fired->status);
+            printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        }
+        fired = fired->next;
     }
-    else
+    if(fired_num == 0)
     {
-        fired = gl_ras;
-        printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-        printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s | %-9s |\n","Name","Family","Register Date","Degree","Phone number","Email","Username","Password","Status");
-        printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-        while(fired != NULL)
+        printf("----------------------------------------------------------------------NO ONE HAS BEEN FIRED!-----------------------------------------------------------------------\n");
+    }
+    char exit[10];
+    for(;;)
+    {
+        printf("\nFor return to Admin page type (exit) : ");
+        scanf("%s", exit);
+        if(strcmp(exit,"exit") == 0)
         {
-            if(strcmp(fired->status,"Fired") == 0)
-            {
-                fired_num++;
-                printf("| %-15s | %-15s | %-14s | %-15s | %-12s | %-30s | %-12s | %-13s | %-9s |\n", fired->name, fired->family, fired->register_date, fired->degree, fired->phone_num, fired->email, fired->username, fired->password, fired->status);
-                printf("-------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-            }
-            fired = fired->next;
+            system("cls");
+            adminPage();
         }
-        if(fired_num == 0)
-        {
-            printf("----------------------------------------------------------------------NO ONE HAS BEEN FIRED!-----------------------------------------------------------------------\n");
-        }
-        char exit[10];
-        for(;;)
-        {
-            printf("\nFor return to Admin page type (exit) : ");
-            scanf("%s", exit);
-            if(strcmp(exit,"exit") == 0)
-            {
-                system("cls");
-                return adminPage();
-            }
-            textColor(12);
-            printf("Invalid input!\n");
-            textColor(7);
-        }
+        textColor(12);
+        printf("Invalid input!\n");
+        textColor(7);
     }
 }
 void backup()
@@ -1434,11 +1437,14 @@ void rdAs()
                 }
                 gl_ras = startr;
                 fclose(read);
+                fclose(readn);
                 if(Free == 1)
                 {
+                    free(startr);
                     free(oldr);
                     free(new_lr);
                     free(tempr);
+                    rdSi();
                 }
             }
         }
@@ -1534,11 +1540,14 @@ void rdDh()
                 }
                 gl_rdh = startr;
                 fclose(read);
+                fclose(readn);
                 if(Free == 1)
                 {
+                    free(startr);
                     free(oldr);
                     free(new_lr);
                     free(tempr);
+                    rdAs();
                 }
             }
         }
@@ -1634,11 +1643,14 @@ void rdSi()
                 }
                 gl_sti = startr;
                 fclose(read);
+                fclose(readn);
                 if(Free == 1)
                 {
+                    free(startr);
                     free(oldr);
                     free(new_lr);
                     free(tempr);
+                    rdSg();
                 }
             }
         }
@@ -1762,11 +1774,14 @@ void rdCe()
                 }
                 gl_cl = startr;
                 fclose(read);
+                fclose(readn);
                 if(Free == 1)
                 {
+                    free(startr);
                     free(oldr);
                     free(new_lr);
                     free(tempr);
+                    rdLr();
                 }
             }
         }
@@ -1855,11 +1870,14 @@ void rdSg()
                 }
                 gl_sg = startr;
                 fclose(read);
+                fclose(readn);
                 if(Free == 1)
                 {
+                    free(startr);
                     free(oldr);
                     free(new_lr);
                     free(tempr);
+                    rdCe();
                 }
             }
         }
@@ -1943,11 +1961,14 @@ void rdLr()
                 }
                 gl_lr = startr;
                 fclose(read);
+                fclose(readn);
                 if(Free == 1)
                 {
+                    free(startr);
                     free(oldr);
                     free(new_lr);
                     free(tempr);
+                    strStd();
                 }
             }
         }
@@ -2038,10 +2059,10 @@ void strLgr()
             fclose(lginrp);
             if(Free == 1)
             {
+                free(start);
                 free(old);
                 free(new_l);
                 free(temp);
-                exit(0);
             }
         }
     }
@@ -2126,6 +2147,7 @@ void strDep()
             fclose(dephead);
             if(Free == 1)
             {
+                free(start);
                 free(old);
                 free(new_l);
                 free(temp);
@@ -2244,7 +2266,7 @@ void newDepHead()
         }
         for(;;)
         {
-            textColor(14);
+            textColor(6);
             printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
             textColor(7);
             printf("Enter the department head's password : ");
@@ -2281,17 +2303,17 @@ void DepHeadprint()
 {
     struct DepartmentHead *printer;
     printer = gl_rdh;
-    printf("--------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-    printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-12s | %-30s | %-12s | %-13s |\n","Name","Family","Start Date","Group","National ID","Phone number","Email","Username","Password");
-    printf("--------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+    printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+    printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-12s | %-30s | %-15s | %-13s |\n","Name","Family","Start Date","Group","National ID","Phone number","Email","Username","Password");
+    printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
     if(printer == NULL)
     {
-        printf("-------------------------------------------------------------------------------EMPTY--------------------------------------------------------------------------------\n");
+        printf("--------------------------------------------------------------------------------EMPTY----------------------------------------------------------------------------------\n");
     }
     while(printer != NULL)
     {
-        printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-12s | %-30s | %-12s | %-13s |\n", printer->name, printer->family, printer->start_date, printer->group_name, printer->icode, printer->phone_num, printer->email, printer->username, printer->password);
-        printf("--------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+        printf("| %-15s | %-15s | %-12s | %-15s | %-12s | %-12s | %-30s | %-15s | %-13s |\n", printer->name, printer->family, printer->start_date, printer->group_name, printer->icode, printer->phone_num, printer->email, printer->username, printer->password);
+        printf("-----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
         printer = printer->next;
     }
     if(exitt == 0)
@@ -2411,7 +2433,7 @@ void newAcStf()
         }
         for(;;)
         {
-            textColor(14);
+            textColor(6);
             printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
             textColor(7);
             printf("Enter the academic staff's password : ");
@@ -2524,6 +2546,7 @@ void strAcs()
             fclose(acstaff);
             if(Free == 1)
             {
+                free(start);
                 free(old);
                 free(new_l);
                 free(temp);
@@ -2577,27 +2600,19 @@ void newFile()
     }
     else
     {
-        temp_del = malloc(sizeof(struct AcademicStaff));
-        if(temp_del == NULL)
+        temp_del = gl_ras;
+        while(temp_del != NULL)
         {
-            printf("Memory not allocated!");
-        }
-        else
-        {
-            temp_del = gl_ras;
-            while(temp_del != NULL)
-            {
-                fprintf(newacs, "%s\n", temp_del->name);
-                fprintf(newacs, "%s\n", temp_del->family);
-                fprintf(newacs, "%s\n", temp_del->register_date);
-                fprintf(newacs, "%s\n", temp_del->degree);
-                fprintf(newacs, "%s\n", temp_del->phone_num);
-                fprintf(newacs, "%s\n", temp_del->email);
-                fprintf(newacs, "%s\n", temp_del->username);
-                fprintf(newacs, "%s\n", temp_del->password);
-                fprintf(newacs, "%s\n", temp_del->status);
-                temp_del = temp_del->next;
-            }
+            fprintf(newacs, "%s\n", temp_del->name);
+            fprintf(newacs, "%s\n", temp_del->family);
+            fprintf(newacs, "%s\n", temp_del->register_date);
+            fprintf(newacs, "%s\n", temp_del->degree);
+            fprintf(newacs, "%s\n", temp_del->phone_num);
+            fprintf(newacs, "%s\n", temp_del->email);
+            fprintf(newacs, "%s\n", temp_del->username);
+            fprintf(newacs, "%s\n", temp_del->password);
+            fprintf(newacs, "%s\n", temp_del->status);
+            temp_del = temp_del->next;
         }
         fclose(newacs);
     }
@@ -2613,27 +2628,19 @@ void newDepfile()
     }
     else
     {
-        temp_depu = malloc(sizeof(struct DepartmentHead));
-        if(temp_depu == NULL)
+        temp_depu = gl_rdh;
+        while(temp_depu != NULL)
         {
-            printf("Memory not allocated!");
-        }
-        else
-        {
-            temp_depu = gl_rdh;
-            while(temp_depu != NULL)
-            {
-                fprintf(newdep, "%s\n", temp_depu->name);
-                fprintf(newdep, "%s\n", temp_depu->family);
-                fprintf(newdep, "%s\n", temp_depu->start_date);
-                fprintf(newdep, "%s\n", temp_depu->group_name);
-                fprintf(newdep, "%s\n", temp_depu->icode);
-                fprintf(newdep, "%s\n", temp_depu->phone_num);
-                fprintf(newdep, "%s\n", temp_depu->email);
-                fprintf(newdep, "%s\n", temp_depu->username);
-                fprintf(newdep, "%s\n", temp_depu->password);
-                temp_depu = temp_depu->next;
-            }
+            fprintf(newdep, "%s\n", temp_depu->name);
+            fprintf(newdep, "%s\n", temp_depu->family);
+            fprintf(newdep, "%s\n", temp_depu->start_date);
+            fprintf(newdep, "%s\n", temp_depu->group_name);
+            fprintf(newdep, "%s\n", temp_depu->icode);
+            fprintf(newdep, "%s\n", temp_depu->phone_num);
+            fprintf(newdep, "%s\n", temp_depu->email);
+            fprintf(newdep, "%s\n", temp_depu->username);
+            fprintf(newdep, "%s\n", temp_depu->password);
+            temp_depu = temp_depu->next;
         }
         fclose(newdep);
     }
@@ -2954,71 +2961,61 @@ int userCmp(char user[60])
 {
     struct AcademicStaff *userAc;
     struct DepartmentHead *userDh;
-    userAc = malloc(sizeof(struct AcademicStaff));
-    if(userAc == NULL)
+    FILE *as;
+    as = fopen("AcademicStaff.txt", "a+");
+    if(as == NULL)
     {
-        printf("Memory not allocated!");
-    }
-    userDh = malloc(sizeof(struct DepartmentHead));
-    if(userDh == NULL)
-    {
-        printf("Memory not allocated!");
+        printf("File can not be opened!");
     }
     else
     {
-        FILE *as;
-        as = fopen("AcademicStaff.txt", "a+");
-        if(as == NULL)
+        if(feof(as) != 0)
         {
-            printf("File can not be opened!");
+            return 1;
         }
         else
         {
-            if(feof(as) != 0)
+            userAc = gl_ras;
+            while(userAc != NULL)
             {
-                return 1;
-            }
-            else
-            {
-                userAc = gl_ras;
-                while(userAc != NULL)
+                if(strcmp(userAc->username,user) == 0)
                 {
-                    if(strcmp(userAc->username,user) == 0)
-                    {
-                        return 0;
-                    }
-                    userAc = userAc->next;
+                    fclose(as);
+                    return 0;
                 }
+                userAc = userAc->next;
             }
         }
-        FILE *dh;
-        dh = fopen("DepartmentHead.txt", "a+");
-        if(dh == NULL)
-        {
-            printf("File can not be opened!");
-        }
-        else
-        {
-            if(feof(dh) != 0)
-            {
-                return 1;
-            }
-            else
-            {
-                userDh = gl_rdh;
-                while(userDh != NULL)
-                {
-                    if(strcmp(userDh->username,user) == 0)
-                    {
-
-                        return 0;
-                    }
-                    userDh = userDh->next;
-                }
-            }
-        }
-        return 1;
     }
+    fclose(as);
+    FILE *dh;
+    dh = fopen("DepartmentHead.txt", "a+");
+    if(dh == NULL)
+    {
+        printf("File can not be opened!");
+    }
+    else
+    {
+        if(feof(dh) != 0)
+        {
+            return 1;
+        }
+        else
+        {
+            userDh = gl_rdh;
+            while(userDh != NULL)
+            {
+                if(strcmp(userDh->username,user) == 0)
+                {
+                    fclose(dh);
+                    return 0;
+                }
+                userDh = userDh->next;
+            }
+        }
+    }
+    fclose(dh);
+    return 1;
 }
 void departmentLogin()
 {
@@ -3483,6 +3480,7 @@ void strCse()
             fclose(clist);
             if(Free == 1)
             {
+                free(start);
                 free(old);
                 free(new_l);
                 free(temp);
@@ -3516,34 +3514,26 @@ void newGrade()
             if(checkIcode(gnumber) == 1)
             {
                 struct StudentInfo *stdnumber;
-                stdnumber = malloc(sizeof(struct StudentInfo));
-                if(stdnumber == NULL)
+                int oknum = 0;
+                stdnumber = gl_sti;
+                while(stdnumber != NULL)
                 {
-                    printf("Memory not allocated!");
+                    if(strcmp(gnumber,stdnumber->student_number) == 0)
+                    {
+                        oknum = 1;
+                        break;
+                    }
+                    stdnumber = stdnumber->next;
+                }
+                if(oknum == 1)
+                {
+                    break;
                 }
                 else
                 {
-                    int oknum = 0;
-                    stdnumber = gl_sti;
-                    while(stdnumber != NULL)
-                    {
-                        if(strcmp(gnumber,stdnumber->student_number) == 0)
-                        {
-                            oknum = 1;
-                            break;
-                        }
-                        stdnumber = stdnumber->next;
-                    }
-                    if(oknum == 1)
-                    {
-                        break;
-                    }
-                    else
-                    {
-                        textColor(14);
-                        printf("Student not found!\n");
-                        textColor(7);
-                    }
+                    textColor(6);
+                    printf("Student not found!\n");
+                    textColor(7);
                 }
             }
         }
@@ -3552,35 +3542,27 @@ void newGrade()
             printf("Enter the course code : ");
             scanf("%s", gcode);
             struct CourseList *rdcode;
-            rdcode = malloc(sizeof(struct CourseList));
-            if(rdcode == NULL)
+            sscanf(gcode, "%d", &gcode_num);
+            int done = 0;
+            rdcode = gl_cl;
+            while(rdcode != NULL)
             {
-                printf("Memory not allocated!");
+                if(gcode_num == rdcode->course_code)
+                {
+                    done = 1;
+                    break;
+                }
+                rdcode = rdcode->next;
+            }
+            if(done == 1)
+            {
+                break;
             }
             else
             {
-                sscanf(gcode, "%d", &gcode_num);
-                int done = 0;
-                rdcode = gl_cl;
-                while(rdcode != NULL)
-                {
-                    if(gcode_num == rdcode->course_code)
-                    {
-                        done = 1;
-                        break;
-                    }
-                    rdcode = rdcode->next;
-                }
-                if(done == 1)
-                {
-                    break;
-                }
-                else
-                {
-                    textColor(14);
-                    printf("Course code not found!\n");
-                    textColor(7);
-                }
+                textColor(6);
+                printf("Course code not found!\n");
+                textColor(7);
             }
         }
         for(;;)
@@ -3686,6 +3668,7 @@ void strGde()
             fclose(stgrade);
             if(Free == 1)
             {
+                free(start);
                 free(old);
                 free(new_l);
                 free(temp);
@@ -3707,6 +3690,7 @@ void editGrade()
     for(;;)
     {
         int donee = 0;
+        int breaknum = 0;
         printf("Enter the student number : ");
         scanf("%s", stdnum);
         chid = gl_sg;
@@ -3739,13 +3723,32 @@ void editGrade()
                                 }
                                 else
                                 {
-                                    break;
+                                    int selectop = selectionCheck();
+                                    if(selectop == 1)
+                                    {
+                                        breaknum = 1;
+                                        strcpy(chid->grade,ngpa);
+                                        newGradefile();
+                                        break;
+                                    }
+                                    else if(selectop == 0)
+                                    {
+                                        breaknum = 2;
+                                        printf("\n");
+                                        break;
+                                    }
                                 }
                             }
                         }
-                        strcpy(chid->grade,ngpa);
-                        newGradefile();
-                        break;
+                        if(breaknum == 1)
+                        {
+                            break;
+                        }
+                        else if(breaknum == 2)
+                        {
+                            passe = 3;
+                            break;
+                        }
                     }
                     chid = chid->next;
                 }
@@ -3757,7 +3760,7 @@ void editGrade()
             else if(passe == 1)
             {
                 donee = 2;
-                textColor(14);
+                textColor(6);
                 printf("Course code not found!\n");
                 textColor(7);
             }
@@ -3766,10 +3769,15 @@ void editGrade()
                 donee = 1;
                 break;
             }
+            else if(passe == 3)
+            {
+                donee = 3;
+                break;
+            }
         }
         if(donee == 0)
         {
-            textColor(14);
+            textColor(6);
             printf("Student number not found!\n");
             textColor(7);
         }
@@ -3778,8 +3786,28 @@ void editGrade()
             break;
         }
     }
-    system("cls");
-    departmentPage();
+    char exitd[10];
+    for(;;)
+    {
+        printf("\nFor return to department head page type (exit) and for searching again type (again) : ");
+        scanf("%s", exitd);
+        if(strcmp(exitd,"exit") == 0)
+        {
+            system("cls");
+            departmentPage();
+        }
+        else if(strcmp(exitd,"again") == 0)
+        {
+            system("cls");
+            break;
+        }
+        else
+        {
+            textColor(12);
+            printf("Invalid input!\n");
+            textColor(7);
+        }
+    }
 }
 void newGradefile()
 {
@@ -3792,23 +3820,15 @@ void newGradefile()
     }
     else
     {
-        temp_updt = malloc(sizeof(struct StudentGrade));
-        if(temp_updt == NULL)
+        temp_updt = gl_sg;
+        while(temp_updt != NULL)
         {
-            printf("Memory not allocated!");
-        }
-        else
-        {
-            temp_updt = gl_sg;
-            while(temp_updt != NULL)
-            {
-                fprintf(newfgrade, "%s\n", temp_updt->student_number);
-                fprintf(newfgrade, "%d\n", temp_updt->course_code);
-                fprintf(newfgrade, "%s\n", temp_updt->grade);
-                fprintf(newfgrade, "%s\n", temp_updt->first_register);
-                fprintf(newfgrade, "%s\n", temp_updt->user_register);
-                temp_updt = temp_updt->next;
-            }
+            fprintf(newfgrade, "%s\n", temp_updt->student_number);
+            fprintf(newfgrade, "%d\n", temp_updt->course_code);
+            fprintf(newfgrade, "%s\n", temp_updt->grade);
+            fprintf(newfgrade, "%s\n", temp_updt->first_register);
+            fprintf(newfgrade, "%s\n", temp_updt->user_register);
+            temp_updt = temp_updt->next;
         }
         fclose(newfgrade);
     }
@@ -3844,212 +3864,130 @@ void editCname()
 {
     struct CourseList *options;
     struct CourseList *ecoden;
-    options = malloc(sizeof(struct CourseList));
-    if(options == NULL)
+    options = gl_cl;
+    printf("--Available Courses :\n");
+    while(options != NULL)
     {
-        printf("Memory not allocated!");
-    }
-    ecoden = malloc(sizeof(struct CourseList));
-    if(ecoden == NULL)
-    {
-        printf("Memory not allocated!");
-    }
-    else
-    {
-        options = gl_cl;
-        printf("--Available Courses :\n");
-        while(options != NULL)
+        if(strcmp(options->status,"Active") == 0)
         {
-            if(strcmp(options->status,"Active") == 0)
-            {
-                printf("--> %d\n", options->course_code);
-            }
-            options = options->next;
+            printf("--> %d\n", options->course_code);
         }
-        char ecnum[10];
-        char ecname[80];
-        int ecnum_m;
-        for(;;)
+        options = options->next;
+    }
+    char ecnum[10];
+    char ecname[80];
+    int ecnum_m;
+    for(;;)
+    {
+        printf("Enter the course code : ");
+        scanf("%s", ecnum);
+        sscanf(ecnum, "%d", &ecnum_m);
+        int done = 0;
+        int bre = 0;
+        ecoden = gl_cl;
+        while(ecoden != NULL)
         {
-            printf("Enter the course code : ");
-            scanf("%s", ecnum);
-            sscanf(ecnum, "%d", &ecnum_m);
-            int done = 0;
-            int bre = 0;
-            ecoden = gl_cl;
-            while(ecoden != NULL)
+            if(ecnum_m == ecoden->course_code && (strcmp(ecoden->status,"Not-Active")))
             {
-                if(ecnum_m == ecoden->course_code)
+                done = 1;
+                for(;;)
                 {
-                    done = 1;
-                    for(;;)
+                    printf("Enter the new course name : ");
+                    scanf("%s", ecname);
+                    if(checkInput(ecname) == 1)
                     {
-                        printf("Enter the new course name : ");
-                        scanf("%s", ecname);
-                        if(checkInput(ecname) == 1)
+                        bre = 1;
+                        int checkop = selectionCheck();
+                        if(checkop == 1)
                         {
-                            bre = 1;
                             strcpy(ecoden->course_name,ecname);
                             newCoursefile();
+                            textColor(10);
+                            printf("\nDONE!\n");
+                            textColor(7);
+                            break;
+                        }
+                        else if(checkop == 0)
+                        {
                             break;
                         }
                     }
-                    if(bre == 1)
-                    {
-                        break;
-                    }
                 }
-                ecoden = ecoden->next;
+                if(bre == 1)
+                {
+                    break;
+                }
             }
-            if(done == 1)
+            ecoden = ecoden->next;
+        }
+        if(done == 0)
+        {
+            textColor(6);
+            printf("Course code not found!\n");
+            textColor(7);
+        }
+        char exitd[10];
+        for(;;)
+        {
+            printf("\nFor return to edit course page type (exit) and to edit again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
+            {
+                system("cls");
+                editCoursepage();
+            }
+            else if(strcmp(exitd,"again") == 0)
             {
                 break;
             }
             else
             {
-                textColor(14);
-                printf("Course code not found!\n");
+                textColor(12);
+                printf("Invalid input!\n");
                 textColor(7);
             }
         }
-        system("cls");
-        departmentPage();
     }
 }
 void editCnumber()
 {
     struct CourseList *options;
-    options = malloc(sizeof(struct CourseList));
-    if(options == NULL)
-    {
-        printf("Memory not allocated!");
-    }
     struct CourseList *ecreditn;
-    ecreditn = malloc(sizeof(struct CourseList));
-    if(ecreditn == NULL)
+    options = gl_cl;
+    printf("--Available Courses :\n");
+    while(options != NULL)
     {
-        printf("Memory not allocated!");
-    }
-    else
-    {
-        options = gl_cl;
-        printf("--Available Courses :\n");
-        while(options != NULL)
+        if(strcmp(options->status,"Active") == 0)
         {
-            if(strcmp(options->status,"Active") == 0)
-            {
-                printf("--> %d\n", options->course_code);
-            }
-            options = options->next;
+            printf("--> %d\n", options->course_code);
         }
-        char ecrcode[10];
-        char ecrnum[5];
-        int ecrcode_n;
-        for(;;)
+        options = options->next;
+    }
+    char ecrcode[10];
+    char ecrnum[5];
+    int ecrcode_n;
+    for(;;)
+    {
+        printf("Enter the course code : ");
+        scanf("%s", ecrcode);
+        sscanf(ecrcode, "%d", &ecrcode_n);
+        int done = 0;
+        int bre = 0;
+        ecreditn = gl_cl;
+        while(ecreditn != NULL)
         {
-            printf("Enter the course code : ");
-            scanf("%s", ecrcode);
-            sscanf(ecrcode, "%d", &ecrcode_n);
-            int done = 0;
-            int bre = 0;
-            ecreditn = gl_cl;
-            while(ecreditn != NULL)
+            if(ecrcode_n == ecreditn->course_code)
             {
-                if(ecrcode_n == ecreditn->course_code)
+                done = 1;
+                for(;;)
                 {
-                    done = 1;
-                    for(;;)
+                    printf("Enter the new course credit number : ");
+                    scanf("%s", ecrnum);
+                    if(checkNum(ecrnum) == 1)
                     {
-                        printf("Enter the new course credit number : ");
-                        scanf("%s", ecrnum);
-                        if(checkNum(ecrnum) == 1)
-                        {
-                            int ecrnum_n;
-                            sscanf(ecrnum, "%d", &ecrnum_n);
-                            if(ecrnum_n > 3 || ecrnum_n <= 0)
-                            {
-                                textColor(12);
-                                printf("Invalid input!\n");
-                                textColor(7);
-                            }
-                            else
-                            {
-                                bre = 1;
-                                strcpy(ecreditn->credit_num,ecrnum);
-                                newCoursefile();
-                                break;
-                            }
-                        }
-                    }
-                    if(bre == 1)
-                    {
-                        break;
-                    }
-                }
-                ecreditn = ecreditn->next;
-            }
-            if(done == 1)
-            {
-                break;
-            }
-            else
-            {
-                textColor(14);
-                printf("Course code not found!\n");
-                textColor(7);
-            }
-        }
-        system("cls");
-        departmentPage();
-    }
-}
-void editCtype()
-{
-    struct CourseList *options;
-    options = malloc(sizeof(struct CourseList));
-    if(options == NULL)
-    {
-        printf("Memory not allocated!");
-    }
-    struct CourseList *etypen;
-    etypen = malloc(sizeof(struct CourseList));
-    if(etypen == NULL)
-    {
-        printf("Memory not allocated!");
-    }
-    else
-    {
-        options = gl_cl;
-        printf("--Available Courses :\n");
-        while(options != NULL)
-        {
-            if(strcmp(options->status,"Active") == 0)
-            {
-                printf("--> %d\n", options->course_code);
-            }
-            options = options->next;
-        }
-        char etcode[10];
-        char ectype[30];
-        int etcode_n;
-        for(;;)
-        {
-            printf("Enter the course code : ");
-            scanf("%s", etcode);
-            sscanf(etcode, "%d", &etcode_n);
-            int done = 0;
-            int bre = 0;
-            etypen = gl_cl;
-            while(etypen != NULL)
-            {
-                if(etcode_n == etypen->course_code)
-                {
-                    done = 1;
-                    for(;;)
-                    {
-                        printf("Enter the new course type (Theory, Practical, Laboratory, Workshop) : ");
-                        scanf("%s", ectype);
-                        if(strcmp(ectype,"Theory") != 0 && strcmp(ectype,"Practical") != 0 && strcmp(ectype,"Laboratory") != 0 && strcmp(ectype,"Workshop") != 0)
+                        int ecrnum_n;
+                        sscanf(ecrnum, "%d", &ecrnum_n);
+                        if(ecrnum_n > 3 || ecrnum_n <= 0)
                         {
                             textColor(12);
                             printf("Invalid input!\n");
@@ -4058,31 +3996,151 @@ void editCtype()
                         else
                         {
                             bre = 1;
-                            strcpy(etypen->course_type,ectype);
-                            newCoursefile();
-                            break;
+                            int checkop = selectionCheck();
+                            if(checkop == 1)
+                            {
+                                strcpy(ecreditn->credit_num,ecrnum);
+                                newCoursefile();
+                                textColor(10);
+                                printf("\nDONE!\n");
+                                break;
+                            }
+                            else if(checkop == 0)
+                            {
+                                break;
+                            }
                         }
                     }
-                    if(bre == 1)
-                    {
-                        break;
-                    }
                 }
-                etypen = etypen->next;
+                if(bre == 1)
+                {
+                    break;
+                }
             }
-            if(done == 1)
+            ecreditn = ecreditn->next;
+        }
+        if(done == 0)
+        {
+            textColor(6);
+            printf("\nCourse code not found!\n");
+            textColor(7);
+        }
+        char exitd[10];
+        for(;;)
+        {
+            printf("\nFor return to edit course page type (exit) and to edit again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
+            {
+                system("cls");
+                editCoursepage();
+            }
+            else if(strcmp(exitd,"again") == 0)
             {
                 break;
             }
             else
             {
-                textColor(14);
-                printf("Course code not found!\n");
+                textColor(12);
+                printf("Invalid input!\n");
                 textColor(7);
             }
         }
-        system("cls");
-        departmentPage();
+    }
+}
+void editCtype()
+{
+    struct CourseList *options;
+    struct CourseList *etypen;
+    options = gl_cl;
+    printf("--Available Courses :\n");
+    while(options != NULL)
+    {
+        if(strcmp(options->status,"Active") == 0)
+        {
+            printf("--> %d\n", options->course_code);
+        }
+        options = options->next;
+    }
+    char etcode[10];
+    char ectype[30];
+    int etcode_n;
+    for(;;)
+    {
+        printf("Enter the course code : ");
+        scanf("%s", etcode);
+        sscanf(etcode, "%d", &etcode_n);
+        int done = 0;
+        int bre = 0;
+        etypen = gl_cl;
+        while(etypen != NULL)
+        {
+            if(etcode_n == etypen->course_code && (strcmp(etypen->status,"Not-Active")))
+            {
+                done = 1;
+                for(;;)
+                {
+                    printf("Enter the new course type (Theory, Practical, Laboratory, Workshop) : ");
+                    scanf("%s", ectype);
+                    if(strcmp(ectype,"Theory") != 0 && strcmp(ectype,"Practical") != 0 && strcmp(ectype,"Laboratory") != 0 && strcmp(ectype,"Workshop") != 0)
+                    {
+                        textColor(12);
+                        printf("Invalid input!\n");
+                        textColor(7);
+                    }
+                    else
+                    {
+                        bre = 1;
+                        int checkop = selectionCheck();
+                        if(checkop == 1)
+                        {
+                            strcpy(etypen->course_type,ectype);
+                            newCoursefile();
+                            textColor(10);
+                            printf("\nDONE!\n");
+                            textColor(7);
+                            break;
+                        }
+                        else if(checkop == 0)
+                        {
+                            break;
+                        }
+                    }
+                }
+                if(bre == 1)
+                {
+                    break;
+                }
+            }
+            etypen = etypen->next;
+        }
+        if(done == 0)
+        {
+            textColor(6);
+            printf("\nCourse code not found!\n");
+            textColor(7);
+        }
+        char exitd[10];
+        for(;;)
+        {
+            printf("\nFor return to edit course page type (exit) and to edit again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
+            {
+                system("cls");
+                editCoursepage();
+            }
+            else if(strcmp(exitd,"again") == 0)
+            {
+                break;
+            }
+            else
+            {
+                textColor(12);
+                printf("Invalid input!\n");
+                textColor(7);
+            }
+        }
     }
 }
 void newCoursefile()
@@ -4096,23 +4154,15 @@ void newCoursefile()
     }
     else
     {
-        temp_cupdt = malloc(sizeof(struct CourseList));
-        if(temp_cupdt == NULL)
+        temp_cupdt = gl_cl;
+        while(temp_cupdt != NULL)
         {
-            printf("Memory not allocated!");
-        }
-        else
-        {
-            temp_cupdt = gl_cl;
-            while(temp_cupdt != NULL)
-            {
-                fprintf(newfcourse, "%s\n", temp_cupdt->course_name);
-                fprintf(newfcourse, "%s\n", temp_cupdt->credit_num);
-                fprintf(newfcourse, "%s\n", temp_cupdt->course_type);
-                fprintf(newfcourse, "%d\n", temp_cupdt->course_code);
-                fprintf(newfcourse, "%s\n", temp_cupdt->status);
-                temp_cupdt = temp_cupdt->next;
-            }
+            fprintf(newfcourse, "%s\n", temp_cupdt->course_name);
+            fprintf(newfcourse, "%s\n", temp_cupdt->credit_num);
+            fprintf(newfcourse, "%s\n", temp_cupdt->course_type);
+            fprintf(newfcourse, "%d\n", temp_cupdt->course_code);
+            fprintf(newfcourse, "%s\n", temp_cupdt->status);
+            temp_cupdt = temp_cupdt->next;
         }
         fclose(newfcourse);
     }
@@ -4122,74 +4172,66 @@ void delCourse()
     struct CourseList *deletec;
     char delcourse[15];
     int delcourse_num;
-    deletec = malloc(sizeof(struct CourseList));
-    if(deletec == NULL)
+    for(;;)
     {
-        printf("Memory not allocated!");
-    }
-    else
-    {
-        for(;;)
+        printf("--------Delete a Course--------\n");
+        int found = 0;
+        printf("Enter the course code : ");
+        scanf("%s", delcourse);
+        deletec = gl_cl;
+        while(deletec != NULL)
         {
-            printf("--------Delete a Course--------\n");
-            int found = 0;
-            printf("Enter the course code : ");
-            scanf("%s", delcourse);
-            deletec = gl_cl;
-            while(deletec != NULL)
+            sscanf(delcourse, "%d", &delcourse_num);
+            if(deletec->course_code == delcourse_num)
             {
-                sscanf(delcourse, "%d", &delcourse_num);
-                if(deletec->course_code == delcourse_num)
+                found++;
+                if(selectionCheck() == 1)
                 {
-                    found++;
-                    if(selectionCheck() == 1)
+                    if(strcmp(deletec->status,"Not-Active") == 0)
                     {
-                        if(strcmp(deletec->status,"Not-Active") == 0)
-                        {
-                            textColor(14);
-                            printf("\nThis course has been deleted before!\n");
-                            textColor(7);
-                        }
-                        else
-                        {
-                            strcpy(deletec->status,"Not-Active");
-                            newCoursefile();
-                            textColor(10);
-                            printf("\nDONE!\n");
-                            textColor(7);
-                            break;
-                        }
+                        textColor(6);
+                        printf("\nThis course has been deleted before!\n");
+                        textColor(7);
+                    }
+                    else
+                    {
+                        strcpy(deletec->status,"Not-Active");
+                        newCoursefile();
+                        textColor(10);
+                        printf("\nDONE!\n");
+                        textColor(7);
+                        break;
                     }
                 }
-                deletec = deletec->next;
             }
-            if(found == 0)
+            deletec = deletec->next;
+        }
+        if(found == 0)
+        {
+            textColor(6);
+            printf("\nCourse not found!\n");
+            textColor(7);
+        }
+        char exitd[10];
+        for(;;)
+        {
+            printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
             {
-                textColor(14);
-                printf("\nCourse not found!\n");
+                system("cls");
+                departmentPage();
+            }
+            else if(strcmp(exitd,"again") == 0)
+            {
+                system("cls");
+                break;
+            }
+            else
+            {
+                textColor(12);
+                printf("Invalid input!\n");
                 textColor(7);
-            }
-            char exitd[10];
-            for(;;)
-            {
-                printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
-                scanf("%s", exitd);
-                if(strcmp(exitd,"exit") == 0)
-                {
-                    system("cls");
-                    departmentPage();
-                }
-                else if(strcmp(exitd,"again") == 0)
-                {
-                    system("cls");
-                    break;
-                }
-                else
-                {
-                    textColor(12);
-                    printf("Invalid input!\n");
-                    textColor(7);
-                }
             }
         }
     }
@@ -4268,7 +4310,7 @@ void reportdl()
                 }
                 else if(numCmp(search_stdnum) == 1)
                 {
-                    textColor(14);
+                    textColor(6);
                     printf("\n\nStudent number not found!\n\n");
                     textColor(7);
                 }
@@ -4324,7 +4366,7 @@ void reportdl()
                 coursegpa = cal_gpac(course_n);
                 if(coursegpa < 0.0)
                 {
-                    textColor(14);
+                    textColor(6);
                     printf("\n\nNo grades have been found for this course!\n\n");
                     textColor(7);
                 }
@@ -4335,7 +4377,7 @@ void reportdl()
             }
             else if(found == 0)
             {
-                textColor(14);
+                textColor(6);
                 printf("\n\nCourse not found!\n\n");
                 textColor(7);
             }
@@ -4399,76 +4441,68 @@ void reportdl()
 void spe_student()
 {
     struct StudentInfo *printer;
-    printer = malloc(sizeof(struct StudentInfo));
-    if(printer == NULL)
-    {
-        printf("Memory not allocated!");
-    }
-    else
+    int founds = 0;
+    char printstudent[15];
+    for(;;)
     {
         printer = gl_sti;
-        int founds = 0;
-        char printstudent[15];
-        for(;;)
+        printf("Enter the student number : ");
+        scanf("%s", printstudent);
+        if(checkIcode(printstudent) == 1)
         {
-            printf("Enter the student number : ");
-            scanf("%s", printstudent);
-            if(checkIcode(printstudent) == 1)
+            while (printer != NULL)
             {
-                while (printer != NULL)
+                if(strcmp(printer->student_number,printstudent) == 0)
                 {
-                    if(strcmp(printer->student_number,printstudent) == 0)
-                    {
-                        founds++;
-                        break;
-                    }
-                    printer = printer->next;
-                }
-                if(founds == 1)
-                {
-                    printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
-                    printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-                    printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->student_number,printer->phone_number,printer->email);
-                    printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
-                }
-                else if(founds == 0)
-                {
-                    textColor(14);
-                    printf("\nStudent not found!\n");
-                    textColor(7);
-                }
-            }
-            char exitd[10];
-            for(;;)
-            {
-                printf("\nFor return to report page type (exit) and for searching again type (again) : ");
-                scanf("%s", exitd);
-                if(strcmp(exitd,"exit") == 0)
-                {
-                    if(replist == 1)
-                    {
-                        replist = 0;
-                        system("cls");
-                        reportal();
-                    }
-                    else if(replist == 0)
-                    {
-                        system("cls");
-                        reportdl();
-                    }
-                }
-                else if(strcmp(exitd,"again") == 0)
-                {
-                    system("cls");
+                    founds++;
                     break;
                 }
-                else
+                printer = printer->next;
+            }
+            if(founds == 1)
+            {
+                printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n","Name","Family","National ID","Date of birth","City of birth","Field of study","Student number","Phone number","Email");
+                printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+                printf("| %-14s | %-14s | %-11s | %-13s | %-13s | %-15s | %-14s | %-12s | %-25s |\n",printer->name,printer->family,printer->icode,printer->birth_date,printer->birth_city,printer->study_field,printer->student_number,printer->phone_number,printer->email);
+                printf("---------------------------------------------------------------------------------------------------------------------------------------------------------------\n");
+            }
+            else if(founds == 0)
+            {
+                textColor(6);
+                printf("\nStudent not found!\n");
+                textColor(7);
+            }
+        }
+        char exitd[10];
+        for(;;)
+        {
+            printf("\nFor return to report page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
+            {
+                if(replist == 1)
                 {
-                    textColor(12);
-                    printf("Invalid input!\n");
-                    textColor(7);
+                    replist = 0;
+                    system("cls");
+                    reportal();
                 }
+                else if(replist == 0)
+                {
+                    system("cls");
+                    reportdl();
+                }
+            }
+            else if(strcmp(exitd,"again") == 0)
+            {
+                system("cls");
+                break;
+            }
+            else
+            {
+                textColor(12);
+                printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -4530,133 +4564,109 @@ void all_student()
 void all_course()
 {
     struct CourseList *printer;
-    printer = malloc(sizeof(struct CourseList));
-    if(printer == NULL)
+    int empty = 0;
+    printer = gl_cl;
+    printf("---------------------------------------------------------------------------\n");
+    printf("| %-14s | %-8s | %-11s | %-13s | %-13s |\n","Course name","Credits","Course type","Course code","Status");
+    printf("---------------------------------------------------------------------------\n");
+    while(printer != NULL)
     {
-        printf("Memory not allocated!");
+        empty++;
+        printf("| %-14s | %-8s | %-11s | %-13d | %-13s |\n",printer->course_name,printer->credit_num,printer->course_type,printer->course_code,printer->status);
+        printf("---------------------------------------------------------------------------\n");
+        printer = printer->next;
     }
-    else
+    if(empty == 0)
     {
-        int empty = 0;
-        printer = gl_cl;
-        printf("---------------------------------------------------------------------------\n");
-        printf("| %-14s | %-8s | %-11s | %-13s | %-13s |\n","Course name","Credits","Course type","Course code","Status");
-        printf("---------------------------------------------------------------------------\n");
-        while(printer != NULL)
+        printf("-----------------------------------EMPTY-----------------------------------\n");
+    }
+    char exit[10];
+    for(;;)
+    {
+        printf("\nFor return to report page type (exit) : ");
+        scanf("%s", exit);
+        if(strcmp(exit,"exit") == 0)
         {
-            empty++;
-            printf("| %-14s | %-8s | %-11s | %-13d | %-13s |\n",printer->course_name,printer->credit_num,printer->course_type,printer->course_code,printer->status);
-            printf("---------------------------------------------------------------------------\n");
-            printer = printer->next;
+            system("cls");
+            reportdl();
         }
-        if(empty == 0)
-        {
-            printf("-----------------------------------EMPTY-----------------------------------\n");
-        }
-        char exit[10];
-        for(;;)
-        {
-            printf("\nFor return to report page type (exit) : ");
-            scanf("%s", exit);
-            if(strcmp(exit,"exit") == 0)
-            {
-                system("cls");
-                return reportdl();
-            }
-            textColor(12);
-            printf("Invalid input!\n");
-            textColor(7);
-        }
+        textColor(12);
+        printf("Invalid input!\n");
+        textColor(7);
     }
 }
 void del_course()
 {
     struct CourseList *printer;
-    printer = malloc(sizeof(struct CourseList));
-    if(printer == NULL)
+    int empty = 0;
+    printer = gl_cl;
+    printf("---------------------------------------------------------------------------\n");
+    printf("| %-14s | %-8s | %-11s | %-13s | %-13s |\n","Course name","Credits","Course type","Course code","Status");
+    printf("---------------------------------------------------------------------------\n");
+    while(printer != NULL)
     {
-        printf("Memory not allocated!");
+        if(strcmp(printer->status,"Not-Active") == 0)
+        {
+            empty++;
+            printf("| %-14s | %-8s | %-11s | %-13d | %-13s |\n",printer->course_name,printer->credit_num,printer->course_type,printer->course_code,printer->status);
+            printf("---------------------------------------------------------------------------\n");
+        }
+        printer = printer->next;
     }
-    else
+    if(empty == 0)
     {
-        int empty = 0;
-        printer = gl_cl;
-        printf("---------------------------------------------------------------------------\n");
-        printf("| %-14s | %-8s | %-11s | %-13s | %-13s |\n","Course name","Credits","Course type","Course code","Status");
-        printf("---------------------------------------------------------------------------\n");
-        while(printer != NULL)
+        printf("-----------------------------------EMPTY-----------------------------------\n");
+    }
+    char exit[10];
+    for(;;)
+    {
+        printf("\nFor return to report page type (exit) : ");
+        scanf("%s", exit);
+        if(strcmp(exit,"exit") == 0)
         {
-            if(strcmp(printer->status,"Not-Active") == 0)
-            {
-                empty++;
-                printf("| %-14s | %-8s | %-11s | %-13d | %-13s |\n",printer->course_name,printer->credit_num,printer->course_type,printer->course_code,printer->status);
-                printf("---------------------------------------------------------------------------\n");
-            }
-            printer = printer->next;
+            system("cls");
+            reportdl();
         }
-        if(empty == 0)
-        {
-            printf("-----------------------------------EMPTY-----------------------------------\n");
-        }
-        char exit[10];
-        for(;;)
-        {
-            printf("\nFor return to report page type (exit) : ");
-            scanf("%s", exit);
-            if(strcmp(exit,"exit") == 0)
-            {
-                system("cls");
-                return reportdl();
-            }
-            textColor(12);
-            printf("Invalid input!\n");
-            textColor(7);
-        }
+        textColor(12);
+        printf("Invalid input!\n");
+        textColor(7);
     }
 }
 void acv_course()
 {
     struct CourseList *printer;
-    printer = malloc(sizeof(struct CourseList));
-    if(printer == NULL)
+    int empty = 0;
+    printer = gl_cl;
+    printf("---------------------------------------------------------------------------\n");
+    printf("| %-14s | %-8s | %-11s | %-13s | %-13s |\n","Course name","Credits","Course type","Course code","Status");
+    printf("---------------------------------------------------------------------------\n");
+    while(printer != NULL)
     {
-        printf("Memory not allocated!");
+        if(strcmp(printer->status,"Active") == 0)
+        {
+            empty++;
+            printf("| %-14s | %-8s | %-11s | %-13d | %-13s |\n",printer->course_name,printer->credit_num,printer->course_type,printer->course_code,printer->status);
+            printf("---------------------------------------------------------------------------\n");
+        }
+        printer = printer->next;
     }
-    else
+    if(empty == 0)
     {
-        int empty = 0;
-        printer = gl_cl;
-        printf("---------------------------------------------------------------------------\n");
-        printf("| %-14s | %-8s | %-11s | %-13s | %-13s |\n","Course name","Credits","Course type","Course code","Status");
-        printf("---------------------------------------------------------------------------\n");
-        while(printer != NULL)
+        printf("-----------------------------------EMPTY-----------------------------------\n");
+    }
+    char exit[10];
+    for(;;)
+    {
+        printf("\nFor return to report page type (exit) : ");
+        scanf("%s", exit);
+        if(strcmp(exit,"exit") == 0)
         {
-            if(strcmp(printer->status,"Active") == 0)
-            {
-                empty++;
-                printf("| %-14s | %-8s | %-11s | %-13d | %-13s |\n",printer->course_name,printer->credit_num,printer->course_type,printer->course_code,printer->status);
-                printf("---------------------------------------------------------------------------\n");
-            }
-            printer = printer->next;
+            system("cls");
+            reportdl();
         }
-        if(empty == 0)
-        {
-            printf("-----------------------------------EMPTY-----------------------------------\n");
-        }
-        char exit[10];
-        for(;;)
-        {
-            printf("\nFor return to report page type (exit) : ");
-            scanf("%s", exit);
-            if(strcmp(exit,"exit") == 0)
-            {
-                system("cls");
-                return reportdl();
-            }
-            textColor(12);
-            printf("Invalid input!\n");
-            textColor(7);
-        }
+        textColor(12);
+        printf("Invalid input!\n");
+        textColor(7);
     }
 }
 void st_grades()
@@ -4718,7 +4728,7 @@ void st_grades()
             }
             else if(founds == 0)
             {
-                textColor(14);
+                textColor(6);
                 printf("\nStudent not found!\n");
                 textColor(7);
             }
@@ -4813,7 +4823,7 @@ void co_grades()
         }
         else if(founds == 0)
         {
-            textColor(14);
+            textColor(6);
             printf("\nCourse not found!\n");
             textColor(7);
         }
@@ -5079,7 +5089,7 @@ void studentpass()
         }
         if(codefound == 0)
         {
-            textColor(14);
+            textColor(6);
             printf("\nCourse not found!\n\n");
             textColor(7);
         }
@@ -5166,7 +5176,7 @@ void studentnotpass()
         }
         if(codefound == 0)
         {
-            textColor(14);
+            textColor(6);
             printf("\nCourse not found!\n\n");
             textColor(7);
         }
@@ -5297,7 +5307,7 @@ void qualifiedc()
         }
         if(codech == 0)
         {
-            textColor(14);
+            textColor(6);
             printf("\nCourse not found!\n\n");
             textColor(7);
         }
@@ -5363,160 +5373,211 @@ void depSettingl()
 void dsettingPhone()
 {
     struct DepartmentHead *cur_phone;
-    cur_phone = malloc(sizeof(struct DepartmentHead));
-    if(cur_phone == NULL)
+    for(;;)
     {
-        printf("Memory not allocated!");
-    }
-    else
-    {
+        int changed = 0;
+        char newphone_num[15];
+        cur_phone = gl_rdh;
+        while(cur_phone != NULL)
+        {
+            if(strcmp(cur_phone->username,USER) == 0)
+            {
+                printf("Current phone number : %s\n", cur_phone->phone_num);
+                break;
+            }
+            cur_phone = cur_phone->next;
+        }
         for(;;)
         {
-            int changed = 0;
-            char newphone_num[15];
-            cur_phone = gl_rdh;
-            while(cur_phone != NULL)
+            printf("Enter your new phone number : ");
+            scanf("%s", newphone_num);
+            if(checkPhone(newphone_num) == 1)
             {
-                if(strcmp(cur_phone->username,USER) == 0)
-                {
-                    printf("Current phone number : %s\n", cur_phone->phone_num);
-                    break;
-                }
-                cur_phone = cur_phone->next;
-            }
-            for(;;)
-            {
-                printf("Enter your new phone number : ");
-                scanf("%s", newphone_num);
-                if(checkPhone(newphone_num) == 1)
+                int checkop = selectionCheck();
+                if(checkop == 1)
                 {
                     changed = 1;
                     strcpy(cur_phone->phone_num,newphone_num);
                     newDepfile();
                     break;
                 }
+                char exitd[10];
+                for(;;)
+                {
+                    printf("\nFor return to setting page type (exit) and to edit again type (again) : ");
+                    scanf("%s", exitd);
+                    if(strcmp(exitd,"exit") == 0)
+                    {
+                        system("cls");
+                        depSettingl();
+                    }
+                    else if(strcmp(exitd,"again") == 0)
+                    {
+                        break;
+                    }
+                    else
+                    {
+                        textColor(12);
+                        printf("Invalid input!\n");
+                        textColor(7);
+                    }
+                }
             }
-            if(changed == 1)
-            {
-                textColor(10);
-                printf("\nDONE!\n\n");
-                textColor(7);
-                printf("Returning to setting page...");
-                Sleep(3000);
-                system("cls");
-                depSettingl();
-            }
+        }
+        if(changed == 1)
+        {
+            textColor(10);
+            printf("\nDONE!\n\n");
+            textColor(7);
+            printf("Returning to setting page...");
+            Sleep(3000);
+            system("cls");
+            depSettingl();
         }
     }
 }
 void dsettingEmail()
 {
     struct DepartmentHead *cur_email;
-    cur_email = malloc(sizeof(struct DepartmentHead));
-    if(cur_email == NULL)
+    for(;;)
     {
-        printf("Memory not allocated!");
-    }
-    else
-    {
+        int changed = 0;
+        char newemail[50];
+        cur_email = gl_rdh;
+        while(cur_email != NULL)
+        {
+            if(strcmp(cur_email->username,USER) == 0)
+            {
+                printf("Current email : %s\n", cur_email->email);
+                break;
+            }
+            cur_email = cur_email->next;
+        }
         for(;;)
         {
-            int changed = 0;
-            char newemail[50];
-            cur_email = gl_rdh;
-            while(cur_email != NULL)
+            printf("Enter your new email : ");
+            scanf("%s", newemail);
+            if(checkEmail(newemail) == 1)
             {
-                if(strcmp(cur_email->username,USER) == 0)
-                {
-                    printf("Current email : %s\n", cur_email->email);
-                    break;
-                }
-                cur_email = cur_email->next;
-            }
-            for(;;)
-            {
-                printf("Enter your new email : ");
-                scanf("%s", newemail);
-                if(checkEmail(newemail) == 1)
+                int checkop = selectionCheck();
+                if(checkop == 1)
                 {
                     changed = 1;
                     strcpy(cur_email->email,newemail);
                     newDepfile();
                     break;
                 }
+                char exitd[10];
+                for(;;)
+                {
+                    printf("\nFor return to setting page type (exit) and to edit again type (again) : ");
+                    scanf("%s", exitd);
+                    if(strcmp(exitd,"exit") == 0)
+                    {
+                        system("cls");
+                        depSettingl();
+                    }
+                    else if(strcmp(exitd,"again") == 0)
+                    {
+                        break;
+                    }
+                    else
+                    {
+                        textColor(12);
+                        printf("Invalid input!\n");
+                        textColor(7);
+                    }
+                }
             }
-            if(changed == 1)
-            {
-                textColor(10);
-                printf("\nDONE!\n\n");
-                textColor(7);
-                printf("Returning to setting page...");
-                Sleep(3000);
-                system("cls");
-                depSettingl();
-            }
+        }
+        if(changed == 1)
+        {
+            textColor(10);
+            printf("\nDONE!\n\n");
+            textColor(7);
+            printf("Returning to setting page...");
+            Sleep(3000);
+            system("cls");
+            depSettingl();
         }
     }
 }
 void dsettingPassword()
 {
     struct DepartmentHead *cur_password;
-    cur_password = malloc(sizeof(struct DepartmentHead));
-    if(cur_password == NULL)
+    for(;;)
     {
-        printf("Memory not allocated!");
-    }
-    else
-    {
+        int changed = 0;
+        char newpass[15];
+        char newpassaccept[15];
+        cur_password = gl_rdh;
+        while(cur_password != NULL)
+        {
+            if(strcmp(cur_password->username,USER) == 0)
+            {
+                printf("Current password : %s\n", cur_password->password);
+                break;
+            }
+            cur_password = cur_password->next;
+        }
         for(;;)
         {
-            int changed = 0;
-            char newpass[15];
-            char newpassaccept[15];
-            cur_password = gl_rdh;
-            while(cur_password != NULL)
+            textColor(6);
+            printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
+            textColor(7);
+            printf("Enter the department head's password : ");
+            scanf("%s", newpass);
+            if(checkPass(newpass) == 1)
             {
-                if(strcmp(cur_password->username,USER) == 0)
-                {
-                    printf("Current password : %s\n", cur_password->password);
-                    break;
-                }
-                cur_password = cur_password->next;
+                break;
             }
-            for(;;)
+        }
+        for(;;)
+        {
+            printf("Enter the password again : ");
+            scanf("%s", newpassaccept);
+            if(passCompare(newpass,newpassaccept) == 1)
             {
-                textColor(14);
-                printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
-                textColor(7);
-                printf("Enter the department head's password : ");
-                scanf("%s", newpass);
-                if(checkPass(newpass) == 1)
-                {
-                    break;
-                }
-            }
-            for(;;)
-            {
-                printf("Enter the password again : ");
-                scanf("%s", newpassaccept);
-                if(passCompare(newpass,newpassaccept) == 1)
+                int checkop = selectionCheck();
+                if(checkop == 1)
                 {
                     changed = 1;
                     strcpy(cur_password->password,newpass);
                     newDepfile();
                     break;
                 }
+                char exitd[10];
+                for(;;)
+                {
+                    printf("\nFor return to setting page type (exit) and to edit again type (again) : ");
+                    scanf("%s", exitd);
+                    if(strcmp(exitd,"exit") == 0)
+                    {
+                        system("cls");
+                        depSettingl();
+                    }
+                    else if(strcmp(exitd,"again") == 0)
+                    {
+                        break;
+                    }
+                    else
+                    {
+                        textColor(12);
+                        printf("Invalid input!\n");
+                        textColor(7);
+                    }
+                }
             }
-            if(changed == 1)
-            {
-                textColor(10);
-                printf("\nDONE!\n\n");
-                textColor(7);
-                printf("Returning to setting page...");
-                Sleep(3000);
-                system("cls");
-                depSettingl();
-            }
+        }
+        if(changed == 1)
+        {
+            textColor(10);
+            printf("\nDONE!\n\n");
+            textColor(7);
+            printf("Returning to setting page...");
+            Sleep(3000);
+            system("cls");
+            depSettingl();
         }
     }
 }
@@ -5550,160 +5611,202 @@ void acsSettingl()
 void asettingPhone()
 {
     struct AcademicStaff *cur_phonea;
-    cur_phonea = malloc(sizeof(struct AcademicStaff));
-    if(cur_phonea == NULL)
+    for(;;)
     {
-        printf("Memory not allocated!");
-    }
-    else
-    {
+        int changed = 0;
+        char newphone_numa[15];
+        cur_phonea = gl_ras;
+        while(cur_phonea != NULL)
+        {
+            if(strcmp(cur_phonea->username,USER) == 0)
+            {
+                printf("Current phone number : %s\n", cur_phonea->phone_num);
+                break;
+            }
+            cur_phonea = cur_phonea->next;
+        }
         for(;;)
         {
-            int changed = 0;
-            char newphone_numa[15];
-            cur_phonea = gl_ras;
-            while(cur_phonea != NULL)
+            printf("Enter your new phone number : ");
+            scanf("%s", newphone_numa);
+            if(checkPhone(newphone_numa) == 1)
             {
-                if(strcmp(cur_phonea->username,USER) == 0)
-                {
-                    printf("Current phone number : %s\n", cur_phonea->phone_num);
-                    break;
-                }
-                cur_phonea = cur_phonea->next;
-            }
-            for(;;)
-            {
-                printf("Enter your new phone number : ");
-                scanf("%s", newphone_numa);
-                if(checkPhone(newphone_numa) == 1)
+                int checkop = selectionCheck();
+                if(checkop == 1)
                 {
                     changed = 1;
                     strcpy(cur_phonea->phone_num,newphone_numa);
                     newFile();
                     break;
                 }
+                char exitd[10];
+                printf("\nFor return to setting page type (exit) and to edit again type (again) : ");
+                scanf("%s", exitd);
+                if(strcmp(exitd,"exit") == 0)
+                {
+                    system("cls");
+                    acsSettingl();
+                }
+                else if(strcmp(exitd,"again") == 0)
+                {
+                    break;
+                }
+                else
+                {
+                    textColor(12);
+                    printf("Invalid input!\n");
+                    textColor(7);
+                }
             }
-            if(changed == 1)
-            {
-                textColor(10);
-                printf("\nDONE!\n\n");
-                textColor(7);
-                printf("Returning to setting page...");
-                Sleep(3000);
-                system("cls");
-                acsSettingl();
-            }
+        }
+        if(changed == 1)
+        {
+            textColor(10);
+            printf("\nDONE!\n\n");
+            textColor(7);
+            printf("Returning to setting page...");
+            Sleep(3000);
+            system("cls");
+            acsSettingl();
         }
     }
 }
 void asettingEmail()
 {
     struct AcademicStaff *cur_emaila;
-    cur_emaila = malloc(sizeof(struct AcademicStaff));
-    if(cur_emaila == NULL)
+    for(;;)
     {
-        printf("Memory not allocated!");
-    }
-    else
-    {
+        int changed = 0;
+        char newemaila[50];
+        cur_emaila = gl_ras;
+        while(cur_emaila != NULL)
+        {
+            if(strcmp(cur_emaila->username,USER) == 0)
+            {
+                printf("Current email : %s\n", cur_emaila->email);
+                break;
+            }
+            cur_emaila = cur_emaila->next;
+        }
         for(;;)
         {
-            int changed = 0;
-            char newemaila[50];
-            cur_emaila = gl_ras;
-            while(cur_emaila != NULL)
+            printf("Enter your new email : ");
+            scanf("%s", newemaila);
+            if(checkEmail(newemaila) == 1)
             {
-                if(strcmp(cur_emaila->username,USER) == 0)
-                {
-                    printf("Current email : %s\n", cur_emaila->email);
-                    break;
-                }
-                cur_emaila = cur_emaila->next;
-            }
-            for(;;)
-            {
-                printf("Enter your new email : ");
-                scanf("%s", newemaila);
-                if(checkEmail(newemaila) == 1)
+                int checkop = selectionCheck();
+                if(checkop == 1)
                 {
                     changed = 1;
                     strcpy(cur_emaila->email,newemaila);
                     newFile();
                     break;
                 }
+                char exitd[10];
+                printf("\nFor return to setting page type (exit) and to edit again type (again) : ");
+                scanf("%s", exitd);
+                if(strcmp(exitd,"exit") == 0)
+                {
+                    system("cls");
+                    acsSettingl();
+                }
+                else if(strcmp(exitd,"again") == 0)
+                {
+                    break;
+                }
+                else
+                {
+                    textColor(12);
+                    printf("Invalid input!\n");
+                    textColor(7);
+                }
             }
-            if(changed == 1)
-            {
-                textColor(10);
-                printf("\nDONE!\n\n");
-                textColor(7);
-                printf("Returning to setting page...");
-                Sleep(3000);
-                system("cls");
-                acsSettingl();
-            }
+        }
+        if(changed == 1)
+        {
+            textColor(10);
+            printf("\nDONE!\n\n");
+            textColor(7);
+            printf("Returning to setting page...");
+            Sleep(3000);
+            system("cls");
+            acsSettingl();
         }
     }
 }
 void asettingPassword()
 {
     struct AcademicStaff *cur_passworda;
-    cur_passworda = malloc(sizeof(struct AcademicStaff));
-    if(cur_passworda == NULL)
+    for(;;)
     {
-        printf("Memory not allocated!");
-    }
-    else
-    {
+        int changed = 0;
+        char newpassa[15];
+        char newpassaccept[15];
+        cur_passworda = gl_ras;
+        while(cur_passworda != NULL)
+        {
+            if(strcmp(cur_passworda->username,USER) == 0)
+            {
+                printf("Current password : %s\n", cur_passworda->password);
+                break;
+            }
+            cur_passworda = cur_passworda->next;
+        }
         for(;;)
         {
-            int changed = 0;
-            char newpassa[15];
-            char newpassaccept[15];
-            cur_passworda = gl_ras;
-            while(cur_passworda != NULL)
+            textColor(6);
+            printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
+            textColor(7);
+            printf("Enter the academic staff's password : ");
+            scanf("%s", newpassa);
+            if(checkPass(newpassa) == 1)
             {
-                if(strcmp(cur_passworda->username,USER) == 0)
-                {
-                    printf("Current password : %s\n", cur_passworda->password);
-                    break;
-                }
-                cur_passworda = cur_passworda->next;
+                break;
             }
-            for(;;)
+        }
+        for(;;)
+        {
+            printf("Enter the password again : ");
+            scanf("%s", newpassaccept);
+            if(passCompare(newpassa,newpassaccept) == 1)
             {
-                textColor(14);
-                printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
-                textColor(7);
-                printf("Enter the academic staff's password : ");
-                scanf("%s", newpassa);
-                if(checkPass(newpassa) == 1)
-                {
-                    break;
-                }
-            }
-            for(;;)
-            {
-                printf("Enter the password again : ");
-                scanf("%s", newpassaccept);
-                if(passCompare(newpassa,newpassaccept) == 1)
+                int checkop = selectionCheck();
+                if(checkop == 1)
                 {
                     changed = 1;
                     strcpy(cur_passworda->password,newpassa);
                     newFile();
                     break;
                 }
+                char exitd[10];
+                printf("\nFor return to setting page type (exit) and to edit again type (again) : ");
+                scanf("%s", exitd);
+                if(strcmp(exitd,"exit") == 0)
+                {
+                    system("cls");
+                    acsSettingl();
+                }
+                else if(strcmp(exitd,"again") == 0)
+                {
+                    break;
+                }
+                else
+                {
+                    textColor(12);
+                    printf("Invalid input!\n");
+                    textColor(7);
+                }
             }
-            if(changed == 1)
-            {
-                textColor(10);
-                printf("\nDONE!\n\n");
-                textColor(7);
-                printf("Returning to setting page...");
-                Sleep(3000);
-                system("cls");
-                acsSettingl();
-            }
+        }
+        if(changed == 1)
+        {
+            textColor(10);
+            printf("\nDONE!\n\n");
+            textColor(7);
+            printf("Returning to setting page...");
+            Sleep(3000);
+            system("cls");
+            acsSettingl();
         }
     }
 }
@@ -5788,7 +5891,7 @@ void spe_course()
         }
         if(foundc == 0)
         {
-            textColor(14);
+            textColor(6);
             printf("\nCourse not found!\n\n");
             textColor(7);
         }
@@ -6178,6 +6281,7 @@ void strStd()
             fclose(stdinfo);
             if(Free == 1)
             {
+                free(start);
                 free(old);
                 free(new_l);
                 free(temp);
@@ -6217,40 +6321,36 @@ void editStudentpage()
 void editFields()
 {
     struct StudentInfo *efield;
-    efield = malloc(sizeof(struct StudentInfo));
-    if(efield == NULL)
-    {
-        printf("Memory not allocated!");
-    }
-    else
+    char st_num[15];
+    char new_field[60];
+    for(;;)
     {
         efield = gl_sti;
-        char st_num[15];
-        char new_field[60];
-        for(;;)
+        int done = 0;
+        printf("Enter the student number : ");
+        scanf("%s", st_num);
+        if(checkIcode(st_num) == 1)
         {
-            int done = 0;
-            printf("Enter the student number : ");
-            scanf("%s", st_num);
-            if(checkIcode(st_num) == 1)
+            while(efield != NULL)
             {
-                while(efield != NULL)
+                if(strcmp(efield->student_number,st_num) == 0)
                 {
-                    if(strcmp(efield->student_number,st_num) == 0)
-                    {
-                        done = 1;
-                        printf("Current study field : %s", efield->study_field);
-                        break;
-                    }
-                    efield = efield->next;
+                    done = 1;
+                    printf("Current study field : %s", efield->study_field);
+                    break;
                 }
-                if(done == 1)
+                efield = efield->next;
+            }
+            if(done == 1)
+            {
+                for(;;)
                 {
-                    for(;;)
+                    printf("\nEnter the student new study field : ");
+                    scanf("%s", new_field);
+                    if(checkInput(new_field) == 1)
                     {
-                        printf("\nEnter the student new study field : ");
-                        scanf("%s", new_field);
-                        if(checkInput(new_field) == 1)
+                        int checkop = selectionCheck();
+                        if(checkop == 1)
                         {
                             strcpy(efield->study_field,new_field);
                             newStudentfile();
@@ -6259,36 +6359,40 @@ void editFields()
                             textColor(7);
                             break;
                         }
+                        else if(checkop == 0)
+                        {
+                            break;
+                        }
                     }
                 }
             }
-            if(done == 0)
+        }
+        if(done == 0)
+        {
+            textColor(6);
+            printf("\nStudent not found!\n");
+            textColor(7);
+        }
+        char exitd[10];
+        for(;;)
+        {
+            printf("\nFor return to edit student info page type (exit) and to edit again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
             {
-                textColor(14);
-                printf("\nStudent not found!\n");
-                textColor(7);
+                system("cls");
+                editStudentpage();
             }
-            char exitd[10];
-            for(;;)
+            else if(strcmp(exitd,"again") == 0)
             {
-                printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
-                scanf("%s", exitd);
-                if(strcmp(exitd,"exit") == 0)
-                {
-                    system("cls");
-                    editStudentpage();
-                }
-                else if(strcmp(exitd,"again") == 0)
-                {
-                    system("cls");
-                    break;
-                }
-                else
-                {
-                    textColor(12);
-                    printf("Invalid input!\n");
-                    textColor(7);
-                }
+                system("cls");
+                break;
+            }
+            else
+            {
+                textColor(12);
+                printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -6296,40 +6400,36 @@ void editFields()
 void editPhones()
 {
     struct StudentInfo *ephones;
-    ephones = malloc(sizeof(struct StudentInfo));
-    if(ephones == NULL)
-    {
-        printf("Memory not allocated!");
-    }
-    else
+    char st_num[15];
+    char new_phonen[60];
+    for(;;)
     {
         ephones = gl_sti;
-        char st_num[15];
-        char new_phonen[60];
-        for(;;)
+        int done = 0;
+        printf("Enter the student number : ");
+        scanf("%s", st_num);
+        if(checkIcode(st_num) == 1)
         {
-            int done = 0;
-            printf("Enter the student number : ");
-            scanf("%s", st_num);
-            if(checkIcode(st_num) == 1)
+            while(ephones != NULL)
             {
-                while(ephones != NULL)
+                if(strcmp(ephones->student_number,st_num) == 0)
                 {
-                    if(strcmp(ephones->student_number,st_num) == 0)
-                    {
-                        done = 1;
-                        printf("Current phone number : %s", ephones->phone_number);
-                        break;
-                    }
-                    ephones = ephones->next;
+                    done = 1;
+                    printf("Current phone number : %s", ephones->phone_number);
+                    break;
                 }
-                if(done == 1)
+                ephones = ephones->next;
+            }
+            if(done == 1)
+            {
+                for(;;)
                 {
-                    for(;;)
+                    printf("\nEnter the student new phone number : ");
+                    scanf("%s", new_phonen);
+                    if(checkPhone(new_phonen) == 1)
                     {
-                        printf("\nEnter the student new phone number : ");
-                        scanf("%s", new_phonen);
-                        if(checkPhone(new_phonen) == 1)
+                        int checkop = selectionCheck();
+                        if(checkop == 1)
                         {
                             strcpy(ephones->phone_number,new_phonen);
                             newStudentfile();
@@ -6338,36 +6438,40 @@ void editPhones()
                             textColor(7);
                             break;
                         }
+                        else if(checkop == 0)
+                        {
+                            break;
+                        }
                     }
                 }
             }
-            if(done == 0)
+        }
+        if(done == 0)
+        {
+            textColor(6);
+            printf("\nStudent not found!\n");
+            textColor(7);
+        }
+        char exitd[10];
+        for(;;)
+        {
+            printf("\nFor return to edit student info page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
             {
-                textColor(14);
-                printf("\nStudent not found!\n");
-                textColor(7);
+                system("cls");
+                editStudentpage();
             }
-            char exitd[10];
-            for(;;)
+            else if(strcmp(exitd,"again") == 0)
             {
-                printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
-                scanf("%s", exitd);
-                if(strcmp(exitd,"exit") == 0)
-                {
-                    system("cls");
-                    editStudentpage();
-                }
-                else if(strcmp(exitd,"again") == 0)
-                {
-                    system("cls");
-                    break;
-                }
-                else
-                {
-                    textColor(12);
-                    printf("Invalid input!\n");
-                    textColor(7);
-                }
+                system("cls");
+                break;
+            }
+            else
+            {
+                textColor(12);
+                printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -6375,40 +6479,36 @@ void editPhones()
 void editEmail()
 {
     struct StudentInfo *eemail;
-    eemail = malloc(sizeof(struct StudentInfo));
-    if(eemail == NULL)
-    {
-        printf("Memory not allocated!");
-    }
-    else
+    char st_num[15];
+    char new_email[60];
+    for(;;)
     {
         eemail = gl_sti;
-        char st_num[15];
-        char new_email[60];
-        for(;;)
+        int done = 0;
+        printf("Enter the student number : ");
+        scanf("%s", st_num);
+        if(checkIcode(st_num) == 1)
         {
-            int done = 0;
-            printf("Enter the student number : ");
-            scanf("%s", st_num);
-            if(checkIcode(st_num) == 1)
+            while(eemail != NULL)
             {
-                while(eemail != NULL)
+                if(strcmp(eemail->student_number,st_num) == 0)
                 {
-                    if(strcmp(eemail->student_number,st_num) == 0)
-                    {
-                        done = 1;
-                        printf("Current email : %s", eemail->email);
-                        break;
-                    }
-                    eemail = eemail->next;
+                    done = 1;
+                    printf("Current email : %s", eemail->email);
+                    break;
                 }
-                if(done == 1)
+                eemail = eemail->next;
+            }
+            if(done == 1)
+            {
+                for(;;)
                 {
-                    for(;;)
+                    printf("\nEnter the student new email : ");
+                    scanf("%s", new_email);
+                    if(checkEmail(new_email) == 1)
                     {
-                        printf("\nEnter the student new email : ");
-                        scanf("%s", new_email);
-                        if(checkEmail(new_email) == 1)
+                        int checkop = selectionCheck();
+                        if(checkop == 1)
                         {
                             strcpy(eemail->email,new_email);
                             newStudentfile();
@@ -6417,36 +6517,40 @@ void editEmail()
                             textColor(7);
                             break;
                         }
+                        else if(checkop == 0)
+                        {
+                            break;
+                        }
                     }
                 }
             }
-            if(done == 0)
+        }
+        if(done == 0)
+        {
+            textColor(6);
+            printf("\nStudent not found!\n");
+            textColor(7);
+        }
+        char exitd[10];
+        for(;;)
+        {
+            printf("\nFor return to edit student info page type (exit) and for searching again type (again) : ");
+            scanf("%s", exitd);
+            if(strcmp(exitd,"exit") == 0)
             {
-                textColor(14);
-                printf("\nStudent not found!\n");
-                textColor(7);
+                system("cls");
+                editStudentpage();
             }
-            char exitd[10];
-            for(;;)
+            else if(strcmp(exitd,"again") == 0)
             {
-                printf("\nFor return to Edit student info page type (exit) and for searching again type (again) : ");
-                scanf("%s", exitd);
-                if(strcmp(exitd,"exit") == 0)
-                {
-                    system("cls");
-                    editStudentpage();
-                }
-                else if(strcmp(exitd,"again") == 0)
-                {
-                    system("cls");
-                    break;
-                }
-                else
-                {
-                    textColor(12);
-                    printf("Invalid input!\n");
-                    textColor(7);
-                }
+                system("cls");
+                break;
+            }
+            else
+            {
+                textColor(12);
+                printf("Invalid input!\n");
+                textColor(7);
             }
         }
     }
@@ -6462,27 +6566,19 @@ void newStudentfile()
     }
     else
     {
-        temp_supdt = malloc(sizeof(struct StudentInfo));
-        if(temp_supdt == NULL)
+        temp_supdt = gl_sti;
+        while(temp_supdt != NULL)
         {
-            printf("Memory not allocated!");
-        }
-        else
-        {
-            temp_supdt = gl_sti;
-            while(temp_supdt != NULL)
-            {
-                fprintf(newfstudent, "%s\n", temp_supdt->name);
-                fprintf(newfstudent, "%s\n", temp_supdt->family);
-                fprintf(newfstudent, "%s\n", temp_supdt->icode);
-                fprintf(newfstudent, "%s\n", temp_supdt->birth_date);
-                fprintf(newfstudent, "%s\n", temp_supdt->birth_city);
-                fprintf(newfstudent, "%s\n", temp_supdt->study_field);
-                fprintf(newfstudent, "%s\n", temp_supdt->student_number);
-                fprintf(newfstudent, "%s\n", temp_supdt->phone_number);
-                fprintf(newfstudent, "%s\n", temp_supdt->email);
-                temp_supdt = temp_supdt->next;
-            }
+            fprintf(newfstudent, "%s\n", temp_supdt->name);
+            fprintf(newfstudent, "%s\n", temp_supdt->family);
+            fprintf(newfstudent, "%s\n", temp_supdt->icode);
+            fprintf(newfstudent, "%s\n", temp_supdt->birth_date);
+            fprintf(newfstudent, "%s\n", temp_supdt->birth_city);
+            fprintf(newfstudent, "%s\n", temp_supdt->study_field);
+            fprintf(newfstudent, "%s\n", temp_supdt->student_number);
+            fprintf(newfstudent, "%s\n", temp_supdt->phone_number);
+            fprintf(newfstudent, "%s\n", temp_supdt->email);
+            temp_supdt = temp_supdt->next;
         }
         fclose(newfstudent);
     }
@@ -6490,45 +6586,37 @@ void newStudentfile()
 int numCmp(char std_num[15])
 {
     struct StudentInfo *stdnum;
-    stdnum = malloc(sizeof(struct StudentInfo));
-    if(stdnum == NULL)
+    FILE *si;
+    si = fopen("StudentInfo.txt", "r");
+    if(si == NULL)
     {
-        printf("Memory not allocated!");
+        printf("File can not be opened!");
     }
     else
     {
-        FILE *si;
-        si = fopen("StudentInfo.txt", "r");
-        if(si == NULL)
+        if(feof(si) != 0)
         {
-            printf("File can not be opened!");
+            return 1;
         }
         else
         {
-            if(feof(si) != 0)
+            long long int num_in;
+            long long int num_str;
+            stdnum = gl_sti;
+            sscanf(std_num, "%lld", &num_in);
+            while(stdnum != NULL)
             {
-                return 1;
-            }
-            else
-            {
-                long long int num_in;
-                long long int num_str;
-                stdnum = gl_sti;
-                sscanf(std_num, "%lld", &num_in);
-                while(stdnum != NULL)
+                sscanf(stdnum->student_number, "%lld", &num_str);
+                if(num_in == num_str)
                 {
-                    sscanf(stdnum->student_number, "%lld", &num_str);
-                    if(num_in == num_str)
-                    {
-                        return 0;
-                    }
-                    stdnum = stdnum->next;
+                    return 0;
                 }
+                stdnum = stdnum->next;
             }
         }
-        fclose(si);
-        return 1;
     }
+    fclose(si);
+    return 1;
 }
 void textColor(int color_num)
 {
