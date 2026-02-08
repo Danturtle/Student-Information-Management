@@ -86,6 +86,7 @@ int Free = 0;
 int countcode = 0;
 int exitt = 0;
 char USER[60];
+char USERFG[60];
 int ccode = 1000;
 int show_gpa = 0;
 int replist = 0;
@@ -93,6 +94,7 @@ char STATUSLOG[15];
 char TIMEG[20];
 char CURRENT_DATE[20];
 int background = 0;
+
 
 void startMenu();
 void themeSelect();
@@ -143,10 +145,12 @@ int passCompare(char pass[20], char pass_a[20]);
 int userCmp(char user[60]);
 void departmentLogin();
 void departmentPage();
+void Depforgetpass();
 void newCourse();
 void strCse();
 void academicLogin();
 void academicPage();
+void Acsforgetpass();
 void newGrade();
 void strGde();
 void editGrade();
@@ -277,14 +281,13 @@ void startMenu()
         printf("Thank you for using this program.");
         Sleep(3000);
         rdDh();
-        exit(0);
     }
 }
 void adminLogin()
 {
     printf("Login to Admin account : \n\n");
     char admin_user[50];
-    char admin_user_check[50] = "a";
+    char admin_user_check[50] = "Admin";
     for(;;)
     {
         printf("Enter the username : ");
@@ -302,7 +305,7 @@ void adminLogin()
         }
     }
     char admin_pass[50];
-    char admin_pass_check[50] = "a";
+    char admin_pass_check[50] = "Admin1404";
     char chp;
     int donepass = 0;
     int errorcount = 0;
@@ -825,12 +828,12 @@ void firedUser()
     char exit[10];
     for(;;)
     {
-        printf("\nFor return to Admin page type (exit) : ");
+        printf("\nFor return to report page type (exit) : ");
         scanf("%s", exit);
         if(strcmp(exit,"exit") == 0)
         {
             system("cls");
-            adminPage();
+            reportl();
         }
         textColor(12);
         printf("Invalid input!\n");
@@ -980,7 +983,6 @@ void Asbackup()
         if(fabackup == NULL)
         {
             printf("File can not be opened!");
-            return;
         }
         else
         {
@@ -1051,7 +1053,6 @@ void Sibackup()
         if(fsbackup == NULL)
         {
             printf("File can not be opened!");
-            return;
         }
         else
         {
@@ -1122,7 +1123,6 @@ void Clbackup()
         if(fcbackup == NULL)
         {
             printf("File can not be opened!");
-            return;
         }
         else
         {
@@ -1371,23 +1371,8 @@ void rdAs()
         }
         else
         {
-            startr = malloc(sizeof(struct AcademicStaff));
-            if(startr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
-            tempr = malloc(sizeof(struct AcademicStaff));
-            if(tempr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
             new_lr = malloc(sizeof(struct AcademicStaff));
             if(new_lr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
-            oldr = malloc(sizeof(struct AcademicStaff));
-            if(oldr == NULL)
             {
                 printf("Memory not allocated!");
             }
@@ -1395,6 +1380,7 @@ void rdAs()
             {
                 startr = new_lr;
                 tempr = new_lr;
+                oldr = new_lr;
                 fscanf(read, "%s", new_lr->name);
                 fscanf(read, "%s", new_lr->family);
                 fscanf(read, "%s", new_lr->register_date);
@@ -1440,10 +1426,14 @@ void rdAs()
                 fclose(readn);
                 if(Free == 1)
                 {
-                    free(startr);
-                    free(oldr);
-                    free(new_lr);
-                    free(tempr);
+                    struct AcademicStaff *fr = gl_ras;
+                    struct AcademicStaff *tmp;
+                    while(fr != NULL)
+                    {
+                        tmp = fr->next;
+                        free(fr);
+                        fr = tmp;
+                    }
                     rdSi();
                 }
             }
@@ -1474,23 +1464,8 @@ void rdDh()
         }
         else
         {
-            startr = malloc(sizeof(struct DepartmentHead));
-            if(startr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
-            tempr = malloc(sizeof(struct DepartmentHead));
-            if(tempr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
             new_lr = malloc(sizeof(struct DepartmentHead));
             if(new_lr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
-            oldr = malloc(sizeof(struct DepartmentHead));
-            if(oldr == NULL)
             {
                 printf("Memory not allocated!");
             }
@@ -1543,10 +1518,14 @@ void rdDh()
                 fclose(readn);
                 if(Free == 1)
                 {
-                    free(startr);
-                    free(oldr);
-                    free(new_lr);
-                    free(tempr);
+                    struct DepartmentHead *fr = gl_rdh;
+                    struct DepartmentHead *tmp;
+                    while(fr != NULL)
+                    {
+                        tmp = fr->next;
+                        free(fr);
+                        fr = tmp;
+                    }
                     rdAs();
                 }
             }
@@ -1577,23 +1556,8 @@ void rdSi()
         }
         else
         {
-            startr = malloc(sizeof(struct StudentInfo));
-            if(startr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
-            tempr = malloc(sizeof(struct StudentInfo));
-            if(tempr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
             new_lr = malloc(sizeof(struct StudentInfo));
             if(new_lr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
-            oldr = malloc(sizeof(struct StudentInfo));
-            if(oldr == NULL)
             {
                 printf("Memory not allocated!");
             }
@@ -1646,10 +1610,14 @@ void rdSi()
                 fclose(readn);
                 if(Free == 1)
                 {
-                    free(startr);
-                    free(oldr);
-                    free(new_lr);
-                    free(tempr);
+                    struct StudentInfo *fr = gl_sti;
+                    struct StudentInfo *tmp;
+                    while(fr != NULL)
+                    {
+                        tmp = fr->next;
+                        free(fr);
+                        fr = tmp;
+                    }
                     rdSg();
                 }
             }
@@ -1680,23 +1648,8 @@ void rdCe()
         }
         else
         {
-            startr = malloc(sizeof(struct CourseList));
-            if(startr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
-            tempr = malloc(sizeof(struct CourseList));
-            if(tempr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
             new_lr = malloc(sizeof(struct CourseList));
             if(new_lr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
-            oldr = malloc(sizeof(struct CourseList));
-            if(oldr == NULL)
             {
                 printf("Memory not allocated!");
             }
@@ -1777,10 +1730,14 @@ void rdCe()
                 fclose(readn);
                 if(Free == 1)
                 {
-                    free(startr);
-                    free(oldr);
-                    free(new_lr);
-                    free(tempr);
+                    struct CourseList *fr = gl_cl;
+                    struct CourseList *tmp;
+                    while(fr != NULL)
+                    {
+                        tmp = fr->next;
+                        free(fr);
+                        fr = tmp;
+                    }
                     rdLr();
                 }
             }
@@ -1811,23 +1768,8 @@ void rdSg()
         }
         else
         {
-            startr = malloc(sizeof(struct StudentGrade));
-            if(startr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
-            tempr = malloc(sizeof(struct StudentGrade));
-            if(tempr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
             new_lr = malloc(sizeof(struct StudentGrade));
             if(new_lr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
-            oldr = malloc(sizeof(struct StudentGrade));
-            if(oldr == NULL)
             {
                 printf("Memory not allocated!");
             }
@@ -1873,10 +1815,14 @@ void rdSg()
                 fclose(readn);
                 if(Free == 1)
                 {
-                    free(startr);
-                    free(oldr);
-                    free(new_lr);
-                    free(tempr);
+                    struct StudentGrade *fr = gl_sg;
+                    struct StudentGrade *tmp;
+                    while(fr != NULL)
+                    {
+                        tmp = fr->next;
+                        free(fr);
+                        fr = tmp;
+                    }
                     rdCe();
                 }
             }
@@ -1907,23 +1853,8 @@ void rdLr()
         }
         else
         {
-            startr = malloc(sizeof(struct LoginReport));
-            if(startr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
-            tempr = malloc(sizeof(struct LoginReport));
-            if(tempr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
             new_lr = malloc(sizeof(struct LoginReport));
             if(new_lr == NULL)
-            {
-                printf("Memory not allocated!");
-            }
-            oldr = malloc(sizeof(struct LoginReport));
-            if(oldr == NULL)
             {
                 printf("Memory not allocated!");
             }
@@ -1964,10 +1895,14 @@ void rdLr()
                 fclose(readn);
                 if(Free == 1)
                 {
-                    free(startr);
-                    free(oldr);
-                    free(new_lr);
-                    free(tempr);
+                    struct LoginReport *fr = gl_lr;
+                    struct LoginReport *tmp;
+                    while(fr != NULL)
+                    {
+                        tmp = fr->next;
+                        free(fr);
+                        fr = tmp;
+                    }
                     strStd();
                 }
             }
@@ -2002,23 +1937,8 @@ void strLgr()
     }
     else
     {
-        start = malloc(sizeof(struct LoginReport));
-        if(start == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        temp = malloc(sizeof(struct LoginReport));
-        if(temp == NULL)
-        {
-            printf("Memory not allocated!");
-        }
         new_l = malloc(sizeof(struct LoginReport));
         if(new_l == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        old = malloc(sizeof(struct LoginReport));
-        if(old == NULL)
         {
             printf("Memory not allocated!");
         }
@@ -2059,10 +1979,15 @@ void strLgr()
             fclose(lginrp);
             if(Free == 1)
             {
-                free(start);
-                free(old);
-                free(new_l);
-                free(temp);
+                struct LoginReport *fr = gl_lr;
+                struct LoginReport *tmp;
+                while(fr != NULL)
+                {
+                    tmp = fr->next;
+                    free(fr);
+                    fr = tmp;
+                }
+                exit(0);
             }
         }
     }
@@ -2078,23 +2003,8 @@ void strDep()
     }
     else
     {
-        start = malloc(sizeof(struct DepartmentHead));
-        if(start == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        temp = malloc(sizeof(struct DepartmentHead));
-        if(temp == NULL)
-        {
-            printf("Memory not allocated!");
-        }
         new_l = malloc(sizeof(struct DepartmentHead));
         if(new_l == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        old = malloc(sizeof(struct DepartmentHead));
-        if(old == NULL)
         {
             printf("Memory not allocated!");
         }
@@ -2147,10 +2057,14 @@ void strDep()
             fclose(dephead);
             if(Free == 1)
             {
-                free(start);
-                free(old);
-                free(new_l);
-                free(temp);
+                struct DepartmentHead *fr = gl_rdh;
+                struct DepartmentHead *tmp;
+                while(fr != NULL)
+                {
+                    tmp = fr->next;
+                    free(fr);
+                    fr = tmp;
+                }
                 strAcs();
             }
         }
@@ -2477,23 +2391,8 @@ void strAcs()
     }
     else
     {
-        start = malloc(sizeof(struct AcademicStaff));
-        if(start == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        temp = malloc(sizeof(struct AcademicStaff));
-        if(temp == NULL)
-        {
-            printf("Memory not allocated! 2");
-        }
         new_l = malloc(sizeof(struct AcademicStaff));
         if(new_l == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        old = malloc(sizeof(struct AcademicStaff));
-        if(old == NULL)
         {
             printf("Memory not allocated!");
         }
@@ -2546,10 +2445,14 @@ void strAcs()
             fclose(acstaff);
             if(Free == 1)
             {
-                free(start);
-                free(old);
-                free(new_l);
-                free(temp);
+                struct AcademicStaff *fr = gl_ras;
+                struct AcademicStaff *tmp;
+                while(fr != NULL)
+                {
+                    tmp = fr->next;
+                    free(fr);
+                    fr = tmp;
+                }
                 strGde();
             }
         }
@@ -3034,12 +2937,12 @@ void departmentLogin()
         {
             if(strcmp(department_user,loginu->username) == 0)
             {
+                strcpy(USERFG,department_user);
                 pass_logu = 1;
                 char log_pass[60];
                 char chp;
                 int errorcount = 0;
                 strcpy(log_pass,loginu->password);
-                printf("%s\n\n", log_pass);
                 char department_pass[60];
                 for(;;)
                 {
@@ -3063,10 +2966,37 @@ void departmentLogin()
                             }
                             if(pass_logp == 0)
                             {
+                                char fgpass[15];
                                 textColor(12);
                                 printf("\nPassword is not correct!\n");
                                 textColor(7);
                                 errorcount++;
+                                for(;;)
+                                {
+                                    textColor(6);
+                                    printf("\nForget password?(Yes or No) : ");
+                                    textColor(7);
+                                    scanf("%s", fgpass);
+                                    if(checkInput(fgpass) == 1)
+                                    {
+                                        strupr(fgpass);
+                                        if(strcmp(fgpass,"YES") == 0)
+                                        {
+                                            system("cls");
+                                            Depforgetpass();
+                                        }
+                                        else if(strcmp(fgpass,"NO") == 0)
+                                        {
+                                            break;
+                                        }
+                                        else
+                                        {
+                                            textColor(12);
+                                            printf("Invalid input!\n");
+                                            textColor(7);
+                                        }
+                                    }
+                                }
                                 break;
                             }
                             else if(pass_logp == 1)
@@ -3177,6 +3107,86 @@ void departmentPage()
         startMenu();
     }
 }
+void Depforgetpass()
+{
+    struct DepartmentHead *change;
+    for(;;)
+    {
+        change = gl_rdh;
+        while(change != NULL)
+        {
+            if(strcmp(USERFG,change->username) == 0)
+            {
+
+                char fgnewpass[20];
+                char fgnewpassch[20];
+                for(;;)
+                {
+                    int changed = 0;
+                    char fgid[15];
+                    printf("Enter the national id : ");
+                    scanf("%s", fgid);
+                    if(checkIcode(fgid) == 1)
+                    {
+                        if(strcmp(fgid,change->icode) == 0)
+                        {
+                            printf("\nPlease wait...\n");
+                            Sleep(7000);
+                            for(;;)
+                            {
+                                textColor(6);
+                                printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
+                                textColor(7);
+                                printf("Enter the new password : ");
+                                scanf("%s", fgnewpass);
+                                if(checkPass(fgnewpass) == 1)
+                                {
+                                    break;
+                                }
+                            }
+                            for(;;)
+                            {
+                                printf("Enter the password again : ");
+                                scanf("%s", fgnewpassch);
+                                if(passCompare(fgnewpass,fgnewpassch) == 1)
+                                {
+                                    int checkop = selectionCheck();
+                                    if(checkop == 1)
+                                    {
+                                        changed = 1;
+                                        strcpy(change->password,fgnewpass);
+                                        newDepfile();
+                                        break;
+                                    }
+                                    else if(checkop == 0)
+                                    {
+                                        break;
+                                    }
+                                }
+                            }
+                            if(changed == 1)
+                            {
+                                textColor(10);
+                                printf("\nDONE!\n\n");
+                                textColor(7);
+                                printf("Returning to start menu...");
+                                Sleep(3000);
+                                system("cls");
+                                startMenu();
+                            }
+                        }
+                        else
+                        {
+                            textColor(12);
+                            printf("National id not found!\n");
+                            textColor(7);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 void academicLogin()
 {
     struct AcademicStaff *loginu;
@@ -3200,11 +3210,11 @@ void academicLogin()
                 }
                 else
                 {
+                    strcpy(USERFG,academic_user);
                     pass_logu = 1;
                     char log_pass[60];
                     char chp;
                     strcpy(log_pass,loginu->password);
-                    printf("%s\n\n", log_pass);
                     char academic_pass[60];
                     int errorcount = 0;
                     for(;;)
@@ -3223,16 +3233,43 @@ void academicLogin()
                                 {
                                     if(strcmp(academic_pass,log_pass) == 0)
                                     {
-                                            pass_logp = 1;
+                                        pass_logp = 1;
                                     }
                                     loginp = loginp->next;
                                 }
                                 if(pass_logp == 0)
                                 {
+                                    char fgpass[15];
                                     textColor(12);
                                     printf("\nPassword is not correct!\n");
                                     textColor(7);
                                     errorcount++;
+                                    for(;;)
+                                    {
+                                        textColor(6);
+                                        printf("\nForget password?(Yes or No) : ");
+                                        textColor(7);
+                                        scanf("%s", fgpass);
+                                        if(checkInput(fgpass) == 1)
+                                        {
+                                            strupr(fgpass);
+                                            if(strcmp(fgpass,"YES") == 0)
+                                            {
+                                                system("cls");
+                                                Acsforgetpass();
+                                            }
+                                            else if(strcmp(fgpass,"NO") == 0)
+                                            {
+                                                break;
+                                            }
+                                            else
+                                            {
+                                                textColor(12);
+                                                printf("Invalid input!\n");
+                                                textColor(7);
+                                            }
+                                        }
+                                    }
                                     break;
                                 }
                                 else if(pass_logp == 1)
@@ -3338,6 +3375,86 @@ void academicPage()
         startMenu();
     }
 }
+void Acsforgetpass()
+{
+    struct AcademicStaff *change;
+    for(;;)
+    {
+        change = gl_ras;
+        while(change != NULL)
+        {
+            if(strcmp(USERFG,change->username) == 0)
+            {
+
+                char fgnewpass[20];
+                char fgnewpassch[20];
+                for(;;)
+                {
+                    int changed = 0;
+                    char fgid[15];
+                    printf("Enter the phone number : ");
+                    scanf("%s", fgid);
+                    if(checkPhone(fgid) == 1)
+                    {
+                        if(strcmp(fgid,change->phone_num) == 0)
+                        {
+                            printf("\nPlease wait...\n");
+                            Sleep(7000);
+                            for(;;)
+                            {
+                                textColor(6);
+                                printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
+                                textColor(7);
+                                printf("Enter the new password : ");
+                                scanf("%s", fgnewpass);
+                                if(checkPass(fgnewpass) == 1)
+                                {
+                                    break;
+                                }
+                            }
+                            for(;;)
+                            {
+                                printf("Enter the password again : ");
+                                scanf("%s", fgnewpassch);
+                                if(passCompare(fgnewpass,fgnewpassch) == 1)
+                                {
+                                    int checkop = selectionCheck();
+                                    if(checkop == 1)
+                                    {
+                                        changed = 1;
+                                        strcpy(change->password,fgnewpass);
+                                        newFile();
+                                        break;
+                                    }
+                                    else if(checkop == 0)
+                                    {
+                                        break;
+                                    }
+                                }
+                            }
+                            if(changed == 1)
+                            {
+                                textColor(10);
+                                printf("\nDONE!\n\n");
+                                textColor(7);
+                                printf("Returning to start menu...");
+                                Sleep(3000);
+                                system("cls");
+                                startMenu();
+                            }
+                        }
+                        else
+                        {
+                            textColor(12);
+                            printf("Phone number not found!\n");
+                            textColor(7);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 void newCourse()
 {
     FILE *ncourse;
@@ -3419,23 +3536,8 @@ void strCse()
     }
     else
     {
-        start = malloc(sizeof(struct CourseList));
-        if(start == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        temp = malloc(sizeof(struct CourseList));
-        if(temp == NULL)
-        {
-            printf("Memory not allocated!");
-        }
         new_l = malloc(sizeof(struct CourseList));
         if(new_l == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        old = malloc(sizeof(struct CourseList));
-        if(old == NULL)
         {
             printf("Memory not allocated!");
         }
@@ -3480,10 +3582,14 @@ void strCse()
             fclose(clist);
             if(Free == 1)
             {
-                free(start);
-                free(old);
-                free(new_l);
-                free(temp);
+                struct CourseList *fr = gl_cl;
+                struct CourseList *tmp;
+                while(fr != NULL)
+                {
+                    tmp = fr->next;
+                    free(fr);
+                    fr = tmp;
+                }
                 strLgr();
             }
         }
@@ -3607,23 +3713,8 @@ void strGde()
     }
     else
     {
-        start = malloc(sizeof(struct StudentGrade));
-        if(start == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        temp = malloc(sizeof(struct StudentGrade));
-        if(temp == NULL)
-        {
-            printf("Memory not allocated!");
-        }
         new_l = malloc(sizeof(struct StudentGrade));
         if(new_l == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        old = malloc(sizeof(struct StudentGrade));
-        if(old == NULL)
         {
             printf("Memory not allocated!");
         }
@@ -3668,10 +3759,14 @@ void strGde()
             fclose(stgrade);
             if(Free == 1)
             {
-                free(start);
-                free(old);
-                free(new_l);
-                free(temp);
+                struct StudentGrade *fr = gl_sg;
+                struct StudentGrade *tmp;
+                while(fr != NULL)
+                {
+                    tmp = fr->next;
+                    free(fr);
+                    fr = tmp;
+                }
                 strCse();
             }
         }
@@ -4215,7 +4310,7 @@ void delCourse()
         char exitd[10];
         for(;;)
         {
-            printf("\nFor return to Admin page type (exit) and for searching again type (again) : ");
+            printf("\nFor return to department head page type (exit) and for searching again type (again) : ");
             scanf("%s", exitd);
             if(strcmp(exitd,"exit") == 0)
             {
@@ -4323,7 +4418,7 @@ void reportdl()
                 if(strcmp(exitd,"exit") == 0)
                 {
                     system("cls");
-                    editStudentpage();
+                    reportdl();
                 }
                 else if(strcmp(exitd,"again"))
                 {
@@ -4389,7 +4484,7 @@ void reportdl()
                 if(strcmp(exitd,"exit") == 0)
                 {
                     system("cls");
-                    editStudentpage();
+                    reportdl();
                 }
                 else if(strcmp(exitd,"again") == 0)
                 {
@@ -4554,7 +4649,7 @@ void all_student()
         if(strcmp(exit,"exit") == 0)
         {
             system("cls");
-            return reportdl();
+            reportdl();
         }
         textColor(12);
         printf("Invalid input!\n");
@@ -5245,7 +5340,7 @@ void qualified()
         if(strcmp(exit,"exit") == 0)
         {
             system("cls");
-            return adminPage();
+            reportdl();
         }
         textColor(12);
         printf("Invalid input!\n");
@@ -5525,7 +5620,7 @@ void dsettingPassword()
             textColor(6);
             printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
             textColor(7);
-            printf("Enter the department head's password : ");
+            printf("Enter the new password : ");
             scanf("%s", newpass);
             if(checkPass(newpass) == 1)
             {
@@ -5757,7 +5852,7 @@ void asettingPassword()
             textColor(6);
             printf("\n\n---Password must be at least 8 characters and it must contain at least a number, a capital letter, a small letter and a (@)---\n\n");
             textColor(7);
-            printf("Enter the academic staff's password : ");
+            printf("Enter the new password : ");
             scanf("%s", newpassa);
             if(checkPass(newpassa) == 1)
             {
@@ -6212,23 +6307,8 @@ void strStd()
     }
     else
     {
-        start = malloc(sizeof(struct CourseList));
-        if(start == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        temp = malloc(sizeof(struct StudentInfo));
-        if(temp == NULL)
-        {
-            printf("Memory not allocated!");
-        }
         new_l = malloc(sizeof(struct StudentInfo));
         if(new_l == NULL)
-        {
-            printf("Memory not allocated!");
-        }
-        old = malloc(sizeof(struct StudentInfo));
-        if(old == NULL)
         {
             printf("Memory not allocated!");
         }
@@ -6281,10 +6361,14 @@ void strStd()
             fclose(stdinfo);
             if(Free == 1)
             {
-                free(start);
-                free(old);
-                free(new_l);
-                free(temp);
+                struct StudentInfo *fr = gl_sti;
+                struct StudentInfo *tmp;
+                while(fr != NULL)
+                {
+                    tmp = fr->next;
+                    free(fr);
+                    fr = tmp;
+                }
                 strDep();
             }
         }
@@ -6455,7 +6539,7 @@ void editPhones()
         char exitd[10];
         for(;;)
         {
-            printf("\nFor return to edit student info page type (exit) and for searching again type (again) : ");
+            printf("\nFor return to edit student info page type (exit) and to edit again type (again) : ");
             scanf("%s", exitd);
             if(strcmp(exitd,"exit") == 0)
             {
@@ -6534,7 +6618,7 @@ void editEmail()
         char exitd[10];
         for(;;)
         {
-            printf("\nFor return to edit student info page type (exit) and for searching again type (again) : ");
+            printf("\nFor return to edit student info page type (exit) and to edit again type (again) : ");
             scanf("%s", exitd);
             if(strcmp(exitd,"exit") == 0)
             {
