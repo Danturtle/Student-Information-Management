@@ -1352,8 +1352,8 @@ void rdAs()
     struct AcademicStaff *startr, *tempr, *new_lr, *oldr;
     FILE *read;
     FILE *readn;
-    read = fopen("AcademicStaff.txt", "r");
-    readn = fopen("AcademicStaff.txt", "r");
+    read = fopen("AcademicStaff.txt", "a+");
+    readn = fopen("AcademicStaff.txt", "a+");
     if(readn == NULL)
     {
         printf("File can not be opened!");
@@ -1445,8 +1445,8 @@ void rdDh()
     struct DepartmentHead *startr, *tempr, *new_lr, *oldr;
     FILE *read;
     FILE *readn;
-    read = fopen("DepartmentHead.txt", "r");
-    readn = fopen("DepartmentHead.txt", "r");
+    read = fopen("DepartmentHead.txt", "a+");
+    readn = fopen("DepartmentHead.txt", "a+");
     if(readn == NULL)
     {
         printf("File can not be opened!");
@@ -1537,8 +1537,8 @@ void rdSi()
     struct StudentInfo *startr, *tempr, *new_lr, *oldr;
     FILE *read;
     FILE *readn;
-    read = fopen("StudentInfo.txt", "r");
-    readn = fopen("StudentInfo.txt", "r");
+    read = fopen("StudentInfo.txt", "a+");
+    readn = fopen("StudentInfo.txt", "a+");
     if(readn == NULL)
     {
         printf("File can not be opened!");
@@ -1629,8 +1629,8 @@ void rdCe()
     struct CourseList *startr, *tempr, *new_lr, *oldr;
     FILE *read;
     FILE *readn;
-    readn = fopen("CourseList.txt", "r");
-    read = fopen("CourseList.txt", "r");
+    readn = fopen("CourseList.txt", "a+");
+    read = fopen("CourseList.txt", "a+");
     if(readn == NULL)
     {
         printf("File can not be opened!");
@@ -1749,8 +1749,8 @@ void rdSg()
     struct StudentGrade *startr, *tempr, *new_lr, *oldr;
     FILE *read;
     FILE *readn;
-    readn = fopen("StudentGrade.txt", "r");
-    read = fopen("StudentGrade.txt", "r");
+    readn = fopen("StudentGrade.txt", "a+");
+    read = fopen("StudentGrade.txt", "a+");
     if(readn == NULL)
     {
         printf("File can not be opened!");
@@ -1834,8 +1834,8 @@ void rdLr()
     struct LoginReport *startr, *tempr, *new_lr, *oldr;
     FILE *read;
     FILE *readn;
-    readn = fopen("LoginReport.txt", "r");
-    read = fopen("LoginReport.txt", "r");
+    readn = fopen("LoginReport.txt", "a+");
+    read = fopen("LoginReport.txt", "a+");
     if(readn == NULL)
     {
         printf("File can not be opened!");

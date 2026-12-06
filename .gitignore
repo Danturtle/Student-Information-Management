@@ -1,2 +1,4 @@
-project.exe
-project.o
+*.txt
+*.exe
+*.o
+.vscode/
