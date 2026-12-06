@@ -74,7 +74,7 @@ gcc project.c -o sim.exe
 3. Build (Ctrl+Shift+B) and run (F5).
 
 >  **No setup required.** The following files are created automatically
-> in the working directory the first time the program needs them:
+> in the working directory the first time you add a record or open the related report:
 >
 > - `StudentInfo.txt`
 > - `AcademicStaff.txt`
@@ -82,11 +82,6 @@ gcc project.c -o sim.exe
 > - `CourseList.txt`
 > - `StudentGrade.txt`
 > - `LoginReport.txt`
->
-> They are **not** included in this repository because they hold
-> personal data (names, national IDs, phone numbers, emails, passwords).
-> Each one is created the first time you add a record or open the
-> related report.
 
 ---
 
